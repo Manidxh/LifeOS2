@@ -675,6 +675,113 @@
   .sync-indicator.syncing .dot-s { animation: pulse 1s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
   @media (max-width: 480px) { .sync-indicator .sync-txt { display: none; } }
+
+  /* ===================== EDITAR / ELIMINAR (tarjetas) ===================== */
+  .row-actions {
+    display: flex; flex-direction: column; gap: 4px; margin-left: 6px; flex-shrink: 0;
+  }
+  .row-actions button {
+    width: 30px; height: 30px; border: none; border-radius: 8px; cursor: pointer;
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    color: var(--text-dim); font-size: .9rem; display: flex; align-items: center; justify-content: center;
+    transition: all .15s; padding: 0;
+  }
+  .row-actions button:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+  .row-actions button.danger:hover { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger); }
+  .row-actions button:active { transform: scale(.9); }
+  /* En tareas (lista compacta) los botones van al final del body */
+  .task .row-actions { flex-direction: row; gap: 4px; margin-left: auto; }
+  .task .row-actions button { width: 26px; height: 26px; font-size: .8rem; }
+
+  /* Modal de confirmación reutilizable */
+  .confirm-overlay {
+    position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.6);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+    animation: fadeIn .2s ease;
+  }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    width: 100%; max-width: 340px; background: var(--bg-elev);
+    border: 1px solid var(--border); border-radius: 18px; padding: 24px 22px 18px;
+    text-align: center;
+  }
+  .confirm-box .ic-big { font-size: 2.2rem; margin-bottom: 10px; }
+  .confirm-box .confirm-msg { font-size: .95rem; color: var(--text); margin-bottom: 18px; line-height: 1.45; }
+  .confirm-box .confirm-btns { display: flex; gap: 10px; }
+  .confirm-box .confirm-btns button {
+    flex: 1; padding: 11px; border: none; border-radius: 11px; font-weight: 700;
+    font-size: .9rem; cursor: pointer; font-family: inherit;
+  }
+  .confirm-box .btn-cancel { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text-dim); }
+  .confirm-box .btn-delete { background: var(--danger); color: #fff; }
+
+  /* ===================== DIARIO: búsqueda + filtros + lector ===================== */
+  .journal-toolbar {
+    display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;
+  }
+  .journal-search {
+    position: relative;
+  }
+  .journal-search input {
+    width: 100%; box-sizing: border-box; padding: 11px 14px 11px 38px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); font-size: .9rem; font-family: inherit;
+  }
+  .journal-search input:focus { outline: none; border-color: var(--accent); }
+  .journal-search .ic-search {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-mute); font-size: .9rem; pointer-events: none;
+  }
+  .journal-filters {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .journal-filters select, .journal-filters input[type=date] {
+    padding: 8px 10px; background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: .82rem; font-family: inherit;
+  }
+  .journal-filters select:focus, .journal-filters input:focus { outline: none; border-color: var(--accent); }
+  .journal-filters .filter-clear {
+    border: none; background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text-mute); padding: 8px 12px; border-radius: 10px;
+    font-size: .78rem; cursor: pointer; font-weight: 600;
+  }
+  .journal-filters .filter-clear:hover { color: var(--accent); }
+  .journal-count { font-size: .76rem; color: var(--text-mute); margin-left: auto; }
+
+  /* Tarjeta de diario clicable para leer completo */
+  .journal-card { cursor: pointer; }
+  .journal-card .s { max-height: 3.6em; overflow: hidden; }
+  .journal-card:hover .t { color: var(--accent); }
+
+  /* Lector de entrada completa (full-screen) */
+  .journal-reader {
+    position: fixed; inset: 0; z-index: 9998; background: var(--bg);
+    display: none; flex-direction: column; animation: fadeIn .25s ease;
+  }
+  .journal-reader.open { display: flex; }
+  .journal-reader .reader-header {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .journal-reader .reader-header .back {
+    width: 36px; height: 36px; border: none; border-radius: 10px; cursor: pointer;
+    background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text);
+    font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+  }
+  .journal-reader .reader-header .reader-date { font-weight: 700; font-size: 1rem; }
+  .journal-reader .reader-header .reader-actions { margin-left: auto; display: flex; gap: 6px; }
+  .journal-reader .reader-body {
+    flex: 1; overflow-y: auto; padding: 20px 18px 40px; max-width: 640px;
+    width: 100%; box-sizing: border-box; margin: 0 auto;
+  }
+  .journal-reader .reader-mood { font-size: 3rem; margin-bottom: 12px; }
+  .journal-reader .reader-text {
+    font-size: 1.02rem; line-height: 1.7; color: var(--text); white-space: pre-wrap;
+  }
+  .journal-reader .reader-text mark {
+    background: color-mix(in srgb, var(--warn) 35%, transparent); color: inherit;
+    border-radius: 3px; padding: 0 2px;
+  }
 </style>
 </head>
 <body>
@@ -874,6 +981,28 @@
     <div class="page-sub" data-i18n="journal.sub">Reflexiona sobre tu día</div>
     <div class="btn-row" style="margin-bottom:14px">
       <button class="btn" id="btn-add-journal" data-i18n="journal.add">+ Nueva entrada</button>
+    </div>
+    <div class="journal-toolbar">
+      <div class="journal-search">
+        <span class="ic-search">🔍</span>
+        <input type="text" id="journal-search-input" data-i18n-ph="journal.searchPlaceholder" placeholder="Buscar palabras clave...">
+      </div>
+      <div class="journal-filters">
+        <select id="journal-filter-mood">
+          <option value="" data-i18n="journal.allMoods">Todos los ánimos</option>
+          <option value="😄">😄</option>
+          <option value="🙂">🙂</option>
+          <option value="😐">😐</option>
+          <option value="😔">😔</option>
+          <option value="😢">😢</option>
+          <option value="😡">😡</option>
+          <option value="🥰">🥰</option>
+          <option value="😴">😴</option>
+        </select>
+        <input type="date" id="journal-filter-date">
+        <button class="filter-clear" id="journal-clear-filters" data-i18n="journal.clearFilters">Limpiar</button>
+        <span class="journal-count" id="journal-count"></span>
+      </div>
     </div>
     <div id="journal-list"></div>
   </section>
@@ -1261,6 +1390,34 @@
 <div class="reward-overlay" id="reward-overlay"></div>
 <div class="transform-overlay" id="transform-overlay"></div>
 
+<!-- ===================== Modal de confirmación reutilizable ===================== -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="ic-big" id="confirm-icon">🗑️</div>
+    <div class="confirm-msg" id="confirm-msg">¿Seguro?</div>
+    <div class="confirm-btns">
+      <button class="btn-cancel" id="confirm-cancel" data-i18n="common.cancel">Cancelar</button>
+      <button class="btn-delete" id="confirm-ok" data-i18n="common.delete">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Lector de diario (full-screen) ===================== -->
+<div class="journal-reader" id="journal-reader">
+  <div class="reader-header">
+    <button class="back" id="reader-back">←</button>
+    <span class="reader-date" id="reader-date"></span>
+    <div class="reader-actions">
+      <button class="btn ghost" id="reader-edit" style="padding:8px 14px;font-size:.82rem">✎</button>
+      <button class="btn ghost" id="reader-delete" style="padding:8px 14px;font-size:.82rem">🗑️</button>
+    </div>
+  </div>
+  <div class="reader-body">
+    <div class="reader-mood" id="reader-mood"></div>
+    <div class="reader-text" id="reader-text"></div>
+  </div>
+</div>
+
 <!-- ===================== Overlay de Login (Fase 1) ===================== -->
 <div class="auth-overlay" id="auth-overlay" style="display:none">
   <div class="auth-card">
@@ -1636,7 +1793,10 @@ const I18N = {
     "toast.taskDone":"¡Tarea completada! ✅","toast.reset":"Datos demo borrados","toast.settingsSaved":"Ajustes guardados",
     "toast.fillTitle":"Escribe un título","toast.nameRequired":"Escribe un nombre","toast.fillSubject":"Escribe la materia","toast.fillJournal":"Escribe algo",
     "toast.fillProject":"Escribe el nombre del proyecto",
-    "common.none":"Ninguno","common.close":"Cerrar",
+    "common.none":"Ninguno","common.close":"Cerrar","common.cancel":"Cancelar","common.delete":"Eliminar","common.edit":"Editar","common.save":"Guardar","common.toggle":"Cambiar estado",
+    "goals.confirmDelete":"¿Eliminar este objetivo? Las tareas asociadas se quedarán sin objetivo.","tasks.confirmDelete":"¿Eliminar esta tarea?","habits.confirmDelete":"¿Eliminar este hábito y todo su historial?","learning.confirmDelete":"¿Eliminar esta sesión de estudio?","journal.confirmDelete":"¿Eliminar esta entrada del diario?","projects.confirmDelete":"¿Eliminar este proyecto?",
+    "habits.incHint":"Registrar hábito",
+    "journal.searchPlaceholder":"Buscar palabras clave...","journal.allMoods":"Todos los ánimos","journal.clearFilters":"Limpiar","journal.noResults":"No hay entradas que coincidan con la búsqueda",
     // Gamificación
     "game.levelUp":"¡SUBIDA DE NIVEL!","game.level":"NIVEL","game.achievement":"¡LOGRO DESBLOQUEADO!","game.transformation":"¡NUEVA FORMA DESBLOQUEADA!",
     "game.goalCompleted":"¡OBJETIVO COMPLETADO!","game.projectCompleted":"¡PROYECTO COMPLETADO!","game.streak":"¡RACHA EN LLAMAS!",
@@ -1719,7 +1879,10 @@ const I18N = {
     "toast.taskDone":"Task done! ✅","toast.reset":"Demo data cleared","toast.settingsSaved":"Settings saved",
     "toast.fillTitle":"Write a title","toast.nameRequired":"Write a name","toast.fillSubject":"Write the subject","toast.fillJournal":"Write something",
     "toast.fillProject":"Write the project name",
-    "common.none":"None","common.close":"Close",
+    "common.none":"None","common.close":"Close","common.cancel":"Cancel","common.delete":"Delete","common.edit":"Edit","common.save":"Save","common.toggle":"Toggle status",
+    "goals.confirmDelete":"Delete this goal? Linked tasks will lose their goal.","tasks.confirmDelete":"Delete this task?","habits.confirmDelete":"Delete this habit and all its history?","learning.confirmDelete":"Delete this study session?","journal.confirmDelete":"Delete this journal entry?","projects.confirmDelete":"Delete this project?",
+    "habits.incHint":"Log habit",
+    "journal.searchPlaceholder":"Search keywords...","journal.allMoods":"All moods","journal.clearFilters":"Clear","journal.noResults":"No entries match your search",
     "game.levelUp":"LEVEL UP!","game.level":"LEVEL","game.achievement":"ACHIEVEMENT UNLOCKED!","game.transformation":"NEW FORM UNLOCKED!",
     "game.goalCompleted":"GOAL COMPLETED!","game.projectCompleted":"PROJECT COMPLETED!","game.streak":"STREAK ON FIRE!",
     "game.tapToContinue":"Tap to continue","game.skip":"Skip","game.xp":"XP","game.noTitle":"No title",
@@ -2124,6 +2287,7 @@ function t(key) {
 }
 function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.setAttribute("placeholder", t(el.dataset.i18nPh)); });
   document.documentElement.lang = state.profile.locale;
   document.getElementById("btn-lang").textContent = state.profile.locale.toUpperCase();
 }
@@ -2819,8 +2983,23 @@ function taskCard(task) {
       <div class="title">${escapeHtml(task.title)}</div>
       <div class="meta">${goal ? "🎯 " + escapeHtml(goal.title) : ""}${task.notes ? " · " + escapeHtml(task.notes) : ""}</div>
     </div>
+    <div class="row-actions">
+      <button class="act-edit" title="${t("common.edit")}">✎</button>
+      <button class="danger" title="${t("common.delete")}">🗑️</button>
+    </div>
     <span class="prio prio-${task.prio}"></span>`;
   el.querySelector(".check").onclick = () => toggleTask(task.id, el.querySelector(".check"));
+  el.querySelector(".act-edit").onclick = (e) => { e.stopPropagation(); openTaskForm(task.id); };
+  el.querySelector(".danger").onclick = (e) => {
+    e.stopPropagation();
+    confirmDelete(t("tasks.confirmDelete"), () => {
+      deleteById("tasks", task.id); saveState();
+      const cur = document.querySelector(".page:not(.hidden)")?.id;
+      if (cur === "page-today") renderToday();
+      if (cur === "page-tasks") renderTasks();
+      toast(t("toast.deleted"));
+    });
+  };
   return el;
 }
 async function toggleTask(id, originEl) {
@@ -2841,7 +3020,38 @@ async function toggleTask(id, originEl) {
   if (cur === "page-tasks") renderTasks();
 }
 
-/* ---------- GOALS ---------- */
+/* ============================================================
+   HELPERS REUTILIZABLES: confirmar borrado + edición de formularios
+   ============================================================ */
+// Modal de confirmación. Uso: confirmDelete("¿Borrar?", () => { ... })
+function confirmDelete(msg, onOk) {
+  const ov = document.getElementById("confirm-overlay");
+  document.getElementById("confirm-msg").textContent = msg;
+  ov.classList.add("open");
+  const ok = document.getElementById("confirm-ok");
+  const cancel = document.getElementById("confirm-cancel");
+  const close = () => { ov.classList.remove("open"); ok.onclick = null; cancel.onclick = null; };
+  ok.onclick = () => { close(); onOk(); };
+  cancel.onclick = close;
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+}
+
+// Estado de edición compartido por todos los formularios
+let editingId = null;   // si no es null, el form guarda (edita) en vez de crear
+
+// Elimina un elemento de una colección del state por id
+function deleteById(collection, id) {
+  const idx = state[collection].findIndex(x => x.id === id);
+  if (idx >= 0) state[collection].splice(idx, 1);
+}
+// Borra también los checkins huérfanos al borrar un hábito
+function deleteHabit(id) {
+  state.habits = state.habits.filter(h => h.id !== id);
+  state.checkins = state.checkins.filter(c => c.habitId !== id);
+}
+
+/* ============================================================
+   GOALS ---------- */
 function renderGoals() {
   const list = document.getElementById("goal-list");
   list.innerHTML = "";
@@ -2866,9 +3076,22 @@ function renderGoals() {
           <span class="tag">${pct}%</span>
         </div>
       </div>
-      <button class="btn ${isDone ? 'ghost' : ''}" style="padding:8px 12px;font-size:.78rem">${isDone ? "↺" : "✓"}</button>
+      <div class="row-actions">
+        <button class="act-toggle" title="${t("common.toggle")}">${isDone ? "↺" : "✓"}</button>
+        <button class="act-edit" title="${t("common.edit")}">✎</button>
+        <button class="danger" title="${t("common.delete")}">🗑️</button>
+      </div>
       ${badge}`;
-    card.querySelector("button").onclick = (e) => { e.stopPropagation(); toggleGoalStatus(g.id, card.querySelector("button")); };
+    card.querySelector(".act-toggle").onclick = (e) => { e.stopPropagation(); toggleGoalStatus(g.id, card.querySelector(".act-toggle")); };
+    card.querySelector(".act-edit").onclick = (e) => { e.stopPropagation(); openGoalForm(g.id); };
+    card.querySelector(".danger").onclick = (e) => {
+      e.stopPropagation();
+      confirmDelete(t("goals.confirmDelete"), () => {
+        // desvincular tareas de este objetivo
+        state.tasks.forEach(xk => { if (xk.goalId === g.id) xk.goalId = null; });
+        deleteById("goals", g.id); saveState(); renderGoals(); toast(t("toast.deleted"));
+      });
+    };
     list.appendChild(card);
   });
 }
@@ -2927,10 +3150,21 @@ function renderHabits() {
           <span class="tag">${t("habits.today")}: ${val}/${h.target}</span>
         </div>
       </div>
-      <button class="btn ${val >= h.min ? 'ghost' : ''}" style="padding:8px 12px">${val >= h.target ? "↺" : "+"}</button>
-      <button class="icon-btn" title="${t("habits.detail")}" style="font-size:.9rem">📊</button>`;
-    card.querySelectorAll("button")[0].onclick = (e) => { e.stopPropagation(); incrementHabit(h, today, card.querySelectorAll("button")[0]); };
-    card.querySelectorAll("button")[1].onclick = (e) => { e.stopPropagation(); openHabitDetail(h); };
+      <div class="row-actions">
+        <button class="act-inc" title="${t("habits.incHint")}">${val >= h.target ? "↺" : "+"}</button>
+        <button class="act-detail" title="${t("habits.detail")}">📊</button>
+        <button class="act-edit" title="${t("common.edit")}">✎</button>
+        <button class="danger" title="${t("common.delete")}">🗑️</button>
+      </div>`;
+    card.querySelector(".act-inc").onclick = (e) => { e.stopPropagation(); incrementHabit(h, today, card.querySelector(".act-inc")); };
+    card.querySelector(".act-detail").onclick = (e) => { e.stopPropagation(); openHabitDetail(h); };
+    card.querySelector(".act-edit").onclick = (e) => { e.stopPropagation(); openHabitForm(h.id); };
+    card.querySelector(".danger").onclick = (e) => {
+      e.stopPropagation();
+      confirmDelete(t("habits.confirmDelete"), () => {
+        deleteHabit(h.id); saveState(); renderHabits(); toast(t("toast.deleted"));
+      });
+    };
     list.appendChild(card);
   });
 }
@@ -3014,30 +3248,107 @@ function renderLearning() {
         <div class="t">${escapeHtml(l.subject)}</div>
         <div class="s">${l.date} · ${l.minutes} ${t("learning.min")}</div>
         ${l.notes ? `<div class="tags"><span class="tag">${escapeHtml(l.notes)}</span></div>` : ""}
+      </div>
+      <div class="row-actions">
+        <button class="act-edit" title="${t("common.edit")}">✎</button>
+        <button class="danger" title="${t("common.delete")}">🗑️</button>
       </div>`;
+    card.querySelector(".act-edit").onclick = (e) => { e.stopPropagation(); openLearningForm(l.id); };
+    card.querySelector(".danger").onclick = (e) => {
+      e.stopPropagation();
+      confirmDelete(t("learning.confirmDelete"), () => {
+        deleteById("learnings", l.id); saveState(); renderLearning(); toast(t("toast.deleted"));
+      });
+    };
     list.appendChild(card);
   });
 }
 
 /* ---------- JOURNAL ---------- */
+// Estado de filtros del diario (persiste en memoria durante la sesión)
+let journalFilters = { text: "", mood: "", date: "" };
+
+function getFilteredJournal() {
+  const q = journalFilters.text.trim().toLowerCase();
+  return state.journal.filter(j => {
+    if (q && !j.text.toLowerCase().includes(q) && !j.date.includes(q)) return false;
+    if (journalFilters.mood && j.mood !== journalFilters.mood) return false;
+    if (journalFilters.date && j.date !== journalFilters.date) return false;
+    return true;
+  }).slice().reverse();
+}
+
 function renderJournal() {
   const list = document.getElementById("journal-list");
+  const countEl = document.getElementById("journal-count");
   list.innerHTML = "";
   if (state.journal.length === 0) {
+    if (countEl) countEl.textContent = "";
     list.innerHTML = `<div class="empty"><div class="emoji">📝</div><p>${t("journal.empty")}</p></div>`;
     return;
   }
-  state.journal.slice().reverse().slice(0, 50).forEach(j => {
+  const filtered = getFilteredJournal();
+  if (countEl) {
+    const total = state.journal.length;
+    countEl.textContent = filtered.length === total ? `${total}` : `${filtered.length}/${total}`;
+  }
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="emoji">🔍</div><p>${t("journal.noResults")}</p></div>`;
+    return;
+  }
+  const q = journalFilters.text.trim();
+  filtered.slice(0, 50).forEach(j => {
     const card = document.createElement("div");
-    card.className = "list-card";
+    card.className = "list-card journal-card";
+    // Vista previa truncada (sin highlight en la lista, para no romper layout)
+    const preview = j.text.length > 120 ? j.text.slice(0, 120) + "…" : j.text;
     card.innerHTML = `
       <div style="font-size:1.8rem">${j.mood}</div>
       <div class="info">
         <div class="t">${j.date}</div>
-        <div class="s" style="white-space:pre-wrap">${escapeHtml(j.text)}</div>
+        <div class="s" style="white-space:pre-wrap">${escapeHtml(preview)}</div>
+      </div>
+      <div class="row-actions">
+        <button class="act-edit" title="${t("common.edit")}">✎</button>
+        <button class="danger" title="${t("common.delete")}">🗑️</button>
       </div>`;
+    // Tocar la tarjeta (menos los botones) abre el lector completo
+    card.querySelector(".info").onclick = () => openJournalReader(j.id);
+    card.querySelector("div[style*='1.8rem']").onclick = () => openJournalReader(j.id);
+    card.querySelector(".act-edit").onclick = (e) => { e.stopPropagation(); openJournalForm(j.id); };
+    card.querySelector(".danger").onclick = (e) => {
+      e.stopPropagation();
+      confirmDelete(t("journal.confirmDelete"), () => {
+        deleteById("journal", j.id); saveState(); renderJournal(); toast(t("toast.deleted"));
+      });
+    };
     list.appendChild(card);
   });
+}
+
+// Resalta las ocurrencias de la búsqueda en un texto
+function highlightText(text, q) {
+  if (!q) return escapeHtml(text);
+  const safe = escapeHtml(text);
+  const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+  return safe.replace(re, "<mark>$1</mark>");
+}
+
+// Lector de entrada completa (full-screen)
+let readerCurrentId = null;
+function openJournalReader(id) {
+  const j = state.journal.find(x => x.id === id);
+  if (!j) return;
+  readerCurrentId = id;
+  const q = journalFilters.text.trim();
+  document.getElementById("reader-date").textContent = j.date;
+  document.getElementById("reader-mood").textContent = j.mood;
+  document.getElementById("reader-text").innerHTML = highlightText(j.text, q);
+  document.getElementById("journal-reader").classList.add("open");
+}
+function closeJournalReader() {
+  document.getElementById("journal-reader").classList.remove("open");
+  readerCurrentId = null;
 }
 
 /* ---------- PROJECTS ---------- */
@@ -3062,8 +3373,19 @@ function renderProjects() {
           <span class="tag">${isDone ? t("projects.done") : t("projects.active")}</span>
         </div>
       </div>
-      <button class="btn ${isDone ? 'ghost' : ''}" style="padding:8px 12px;font-size:.78rem">${isDone ? "↺" : "✓"}</button>`;
-    card.querySelector("button").onclick = (e) => { e.stopPropagation(); toggleProjectStatus(p.id, card.querySelector("button")); };
+      <div class="row-actions">
+        <button class="act-toggle" title="${t("common.toggle")}">${isDone ? "↺" : "✓"}</button>
+        <button class="act-edit" title="${t("common.edit")}">✎</button>
+        <button class="danger" title="${t("common.delete")}">🗑️</button>
+      </div>`;
+    card.querySelector(".act-toggle").onclick = (e) => { e.stopPropagation(); toggleProjectStatus(p.id, card.querySelector(".act-toggle")); };
+    card.querySelector(".act-edit").onclick = (e) => { e.stopPropagation(); openProjectForm(p.id); };
+    card.querySelector(".danger").onclick = (e) => {
+      e.stopPropagation();
+      confirmDelete(t("projects.confirmDelete"), () => {
+        deleteById("projects", p.id); saveState(); renderProjects(); toast(t("toast.deleted"));
+      });
+    };
     list.appendChild(card);
   });
 }
@@ -3222,17 +3544,21 @@ document.getElementById("qa-save").onclick = () => {
 
 /* Goal form */
 let gPrio = 3, gType = "outcome";
-window.openGoalForm = function() {
-  document.getElementById("g-title").value = "";
-  document.getElementById("g-desc").value = "";
-  document.getElementById("g-date").value = "";
-  gPrio = 3; gType = "outcome";
-  document.querySelectorAll("#g-prio button").forEach(b => b.classList.toggle("active", parseInt(b.dataset.v) === 3));
-  document.querySelectorAll("#g-type button").forEach(b => b.classList.toggle("active", b.dataset.v === "outcome"));
+window.openGoalForm = function(editId) {
+  editingId = editId || null;
+  const g = editId ? state.goals.find(x => x.id === editId) : null;
+  document.getElementById("g-title").value = g ? g.title : "";
+  document.getElementById("g-desc").value = g ? (g.desc || "") : "";
+  document.getElementById("g-date").value = g && g.date ? g.date : "";
+  gPrio = g ? g.priority : 2;
+  gType = g ? g.type : "outcome";
+  document.querySelectorAll("#g-prio button").forEach(b => b.classList.toggle("active", parseInt(b.dataset.v) === gPrio));
+  document.querySelectorAll("#g-type button").forEach(b => b.classList.toggle("active", b.dataset.v === gType));
+  document.getElementById("g-save").textContent = g ? t("common.save") : t("goals.add");
   openOverlay("overlay-goal");
   setTimeout(() => document.getElementById("g-title").focus(), 100);
 };
-document.getElementById("btn-add-goal").onclick = window.openGoalForm;
+document.getElementById("btn-add-goal").onclick = () => window.openGoalForm();
 document.querySelectorAll("#g-prio button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#g-prio button").forEach(x => x.classList.remove("active"));
   b.classList.add("active"); gPrio = parseInt(b.dataset.v);
@@ -3244,29 +3570,45 @@ document.querySelectorAll("#g-type button").forEach(b => b.onclick = () => {
 document.getElementById("g-save").onclick = () => {
   const title = document.getElementById("g-title").value.trim();
   if (!title) { toast(t("toast.fillTitle")); return; }
-  state.goals.push({ id: uid(), title, desc: document.getElementById("g-desc").value.trim(),
-    type: gType, status: "active", priority: gPrio, date: document.getElementById("g-date").value || null,
-    createdAt: Date.now() });
-  saveState(); closeOverlay("overlay-goal"); toast(t("toast.added")); renderGoals();
+  if (editingId) {
+    const g = state.goals.find(x => x.id === editingId);
+    if (g) {
+      g.title = title; g.desc = document.getElementById("g-desc").value.trim();
+      g.type = gType; g.priority = gPrio; g.date = document.getElementById("g-date").value || null;
+    }
+    toast(t("toast.saved"));
+  } else {
+    state.goals.push({ id: uid(), title, desc: document.getElementById("g-desc").value.trim(),
+      type: gType, status: "active", priority: gPrio, date: document.getElementById("g-date").value || null,
+      createdAt: Date.now() });
+    toast(t("toast.added"));
+  }
+  editingId = null;
+  saveState(); closeOverlay("overlay-goal"); renderGoals();
 };
 
 /* Habit form */
 let hFreq = "daily", hDays = [], hColor = "#6366f1";
-window.openHabitForm = function() {
-  document.getElementById("h-name").value = "";
-  document.getElementById("h-emoji").value = "✅";
-  document.getElementById("h-target").value = 1;
-  document.getElementById("h-min").value = 1;
-  document.getElementById("h-unit").value = "";
-  hFreq = "daily"; hDays = []; hColor = "#6366f1";
-  document.querySelectorAll("#h-freq button").forEach(b => b.classList.toggle("active", b.dataset.v === "daily"));
-  document.querySelectorAll("#h-days button").forEach(b => b.classList.remove("active"));
-  document.querySelectorAll("#h-color button").forEach(b => b.classList.toggle("active", b.dataset.v === "#6366f1"));
-  document.getElementById("h-days-wrap").style.display = "none";
+window.openHabitForm = function(editId) {
+  editingId = editId || null;
+  const h = editId ? state.habits.find(x => x.id === editId) : null;
+  document.getElementById("h-name").value = h ? h.name : "";
+  document.getElementById("h-emoji").value = h ? (h.emoji || "✅") : "✅";
+  document.getElementById("h-target").value = h ? h.target : 1;
+  document.getElementById("h-min").value = h ? h.min : 1;
+  document.getElementById("h-unit").value = h ? (h.unit || "") : "";
+  hFreq = h ? h.freq : "daily";
+  hDays = h ? (h.days || []).slice() : [];
+  hColor = h ? h.color : "#6366f1";
+  document.querySelectorAll("#h-freq button").forEach(b => b.classList.toggle("active", b.dataset.v === hFreq));
+  document.querySelectorAll("#h-days button").forEach(b => b.classList.toggle("active", hDays.includes(parseInt(b.dataset.v))));
+  document.querySelectorAll("#h-color button").forEach(b => b.classList.toggle("active", b.dataset.v === hColor));
+  document.getElementById("h-days-wrap").style.display = hFreq === "custom" ? "block" : "none";
+  document.getElementById("h-save").textContent = h ? t("common.save") : t("habits.add");
   openOverlay("overlay-habit");
   setTimeout(() => document.getElementById("h-name").focus(), 100);
 };
-document.getElementById("btn-add-habit").onclick = window.openHabitForm;
+document.getElementById("btn-add-habit").onclick = () => window.openHabitForm();
 document.querySelectorAll("#h-freq button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#h-freq button").forEach(x => x.classList.remove("active"));
   b.classList.add("active"); hFreq = b.dataset.v;
@@ -3286,30 +3628,47 @@ document.getElementById("h-save").onclick = () => {
   const name = document.getElementById("h-name").value.trim();
   if (!name) { toast(t("toast.nameRequired")); return; }
   if (hFreq === "custom" && hDays.length === 0) { toast(t("habitform.days")); return; }
-  state.habits.push({
-    id: uid(), name, emoji: document.getElementById("h-emoji").value || "✅",
-    freq: hFreq, days: hDays, target: parseInt(document.getElementById("h-target").value) || 1,
-    min: parseInt(document.getElementById("h-min").value) || 1,
-    unit: document.getElementById("h-unit").value.trim(), color: hColor
-  });
-  saveState(); closeOverlay("overlay-habit"); toast(t("toast.added")); renderHabits();
+  if (editingId) {
+    const h = state.habits.find(x => x.id === editingId);
+    if (h) {
+      h.name = name; h.emoji = document.getElementById("h-emoji").value || "✅";
+      h.freq = hFreq; h.days = hDays; h.target = parseInt(document.getElementById("h-target").value) || 1;
+      h.min = parseInt(document.getElementById("h-min").value) || 1;
+      h.unit = document.getElementById("h-unit").value.trim(); h.color = hColor;
+    }
+    toast(t("toast.saved"));
+  } else {
+    state.habits.push({
+      id: uid(), name, emoji: document.getElementById("h-emoji").value || "✅",
+      freq: hFreq, days: hDays, target: parseInt(document.getElementById("h-target").value) || 1,
+      min: parseInt(document.getElementById("h-min").value) || 1,
+      unit: document.getElementById("h-unit").value.trim(), color: hColor
+    });
+    toast(t("toast.added"));
+  }
+  editingId = null;
+  saveState(); closeOverlay("overlay-habit"); renderHabits();
 };
 
 /* Task form */
 let tPrio = 3;
-window.openTaskForm = function() {
-  document.getElementById("t-title").value = "";
-  document.getElementById("t-notes").value = "";
-  document.getElementById("t-date").value = todayStr();
-  tPrio = 3;
-  document.querySelectorAll("#t-prio button").forEach(b => b.classList.toggle("active", parseInt(b.dataset.v) === 3));
+window.openTaskForm = function(editId) {
+  editingId = editId || null;
+  const x = editId ? state.tasks.find(t => t.id === editId) : null;
+  document.getElementById("t-title").value = x ? x.title : "";
+  document.getElementById("t-notes").value = x ? (x.notes || "") : "";
+  document.getElementById("t-date").value = x && x.date ? x.date : todayStr();
+  tPrio = x ? x.prio : 3;
+  document.querySelectorAll("#t-prio button").forEach(b => b.classList.toggle("active", parseInt(b.dataset.v) === tPrio));
   const sel = document.getElementById("t-goal");
   sel.innerHTML = `<option value="">${t("common.none")}</option>` +
     state.goals.map(g => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join("");
+  if (x && x.goalId) sel.value = x.goalId;
+  document.getElementById("t-save").textContent = x ? t("common.save") : t("tasks.add");
   openOverlay("overlay-task");
   setTimeout(() => document.getElementById("t-title").focus(), 100);
 };
-document.getElementById("btn-add-task").onclick = window.openTaskForm;
+document.getElementById("btn-add-task").onclick = () => window.openTaskForm();
 document.querySelectorAll("#t-prio button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#t-prio button").forEach(x => x.classList.remove("active"));
   b.classList.add("active"); tPrio = parseInt(b.dataset.v);
@@ -3317,27 +3676,54 @@ document.querySelectorAll("#t-prio button").forEach(b => b.onclick = () => {
 document.getElementById("t-save").onclick = () => {
   const title = document.getElementById("t-title").value.trim();
   if (!title) { toast(t("toast.fillTitle")); return; }
-  state.tasks.push({
-    id: uid(), title, notes: document.getElementById("t-notes").value.trim(),
-    prio: tPrio, date: document.getElementById("t-date").value || null,
-    goalId: document.getElementById("t-goal").value || null, status: "todo", createdAt: Date.now()
-  });
-  saveState(); closeOverlay("overlay-task"); toast(t("toast.added")); renderTasks();
+  if (editingId) {
+    const x = state.tasks.find(t => t.id === editingId);
+    if (x) {
+      x.title = title; x.notes = document.getElementById("t-notes").value.trim();
+      x.prio = tPrio; x.date = document.getElementById("t-date").value || null;
+      x.goalId = document.getElementById("t-goal").value || null;
+    }
+    toast(t("toast.saved"));
+  } else {
+    state.tasks.push({
+      id: uid(), title, notes: document.getElementById("t-notes").value.trim(),
+      prio: tPrio, date: document.getElementById("t-date").value || null,
+      goalId: document.getElementById("t-goal").value || null, status: "todo", createdAt: Date.now()
+    });
+    toast(t("toast.added"));
+  }
+  editingId = null;
+  saveState(); closeOverlay("overlay-task");
+  const cur = document.querySelector(".page:not(.hidden)")?.id;
+  if (cur === "page-today") renderToday();
+  if (cur === "page-tasks") renderTasks();
 };
 
 /* Learning form */
-document.getElementById("btn-add-learning").onclick = () => {
-  document.getElementById("l-subject").value = "";
-  document.getElementById("l-minutes").value = 30;
-  document.getElementById("l-notes").value = "";
+function openLearningForm(editId) {
+  editingId = editId || null;
+  const l = editId ? state.learnings.find(x => x.id === editId) : null;
+  document.getElementById("l-subject").value = l ? l.subject : "";
+  document.getElementById("l-minutes").value = l ? l.minutes : 30;
+  document.getElementById("l-notes").value = l ? (l.notes || "") : "";
+  document.getElementById("l-save").textContent = l ? t("common.save") : t("learning.add");
   openOverlay("overlay-learning");
   setTimeout(() => document.getElementById("l-subject").focus(), 100);
-};
+}
+document.getElementById("btn-add-learning").onclick = () => openLearningForm();
 document.getElementById("l-save").onclick = async () => {
   const subject = document.getElementById("l-subject").value.trim();
   if (!subject) { toast(t("toast.fillSubject")); return; }
   const minutes = parseInt(document.getElementById("l-minutes").value) || 1;
-  const session = { id: uid(), subject, minutes, notes: document.getElementById("l-notes").value.trim(), date: todayStr(), ts: Date.now() };
+  const notes = document.getElementById("l-notes").value.trim();
+  if (editingId) {
+    const l = state.learnings.find(x => x.id === editingId);
+    if (l) { l.subject = subject; l.minutes = minutes; l.notes = notes; }
+    editingId = null;
+    saveState(); closeOverlay("overlay-learning"); toast(t("toast.saved")); renderLearning();
+    return;
+  }
+  const session = { id: uid(), subject, minutes, notes, date: todayStr(), ts: Date.now() };
   state.learnings.push(session);
   saveState();
   closeOverlay("overlay-learning");
@@ -3351,13 +3737,17 @@ document.getElementById("l-save").onclick = async () => {
 
 /* Journal form */
 let jMood = "🙂";
-document.getElementById("btn-add-journal").onclick = () => {
-  document.getElementById("j-text").value = "";
-  jMood = "🙂";
-  document.querySelectorAll("#j-mood button").forEach(b => b.classList.toggle("active", b.dataset.v === "🙂"));
+function openJournalForm(editId) {
+  editingId = editId || null;
+  const j = editId ? state.journal.find(x => x.id === editId) : null;
+  document.getElementById("j-text").value = j ? j.text : "";
+  jMood = j ? (j.mood || "🙂") : "🙂";
+  document.querySelectorAll("#j-mood button").forEach(b => b.classList.toggle("active", b.dataset.v === jMood));
+  document.getElementById("j-save").textContent = j ? t("common.save") : t("journal.add");
   openOverlay("overlay-journal");
   setTimeout(() => document.getElementById("j-text").focus(), 100);
-};
+}
+document.getElementById("btn-add-journal").onclick = () => openJournalForm();
 document.querySelectorAll("#j-mood button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#j-mood button").forEach(x => x.classList.remove("active"));
   b.classList.add("active"); jMood = b.dataset.v;
@@ -3365,21 +3755,42 @@ document.querySelectorAll("#j-mood button").forEach(b => b.onclick = () => {
 document.getElementById("j-save").onclick = () => {
   const text = document.getElementById("j-text").value.trim();
   if (!text) { toast(t("toast.fillJournal")); return; }
+  if (editingId) {
+    const j = state.journal.find(x => x.id === editingId);
+    if (j) { j.text = text; j.mood = jMood; }
+    editingId = null;
+    saveState(); closeOverlay("overlay-journal"); toast(t("toast.saved")); renderJournal();
+    return;
+  }
   state.journal.push({ id: uid(), mood: jMood, text, date: todayStr(), ts: Date.now() });
   saveState(); closeOverlay("overlay-journal"); toast(t("toast.added")); renderJournal();
 };
 
 /* Project form */
-document.getElementById("btn-add-project").onclick = () => {
-  document.getElementById("p-name").value = "";
-  document.getElementById("p-desc").value = "";
-  document.getElementById("p-date").value = "";
+function openProjectForm(editId) {
+  editingId = editId || null;
+  const p = editId ? state.projects.find(x => x.id === editId) : null;
+  document.getElementById("p-name").value = p ? p.name : "";
+  document.getElementById("p-desc").value = p ? (p.desc || "") : "";
+  document.getElementById("p-date").value = p && p.date ? p.date : "";
+  document.getElementById("p-save").textContent = p ? t("common.save") : t("projects.add");
   openOverlay("overlay-project");
   setTimeout(() => document.getElementById("p-name").focus(), 100);
-};
+}
+document.getElementById("btn-add-project").onclick = () => openProjectForm();
 document.getElementById("p-save").onclick = () => {
   const name = document.getElementById("p-name").value.trim();
   if (!name) { toast(t("toast.fillProject")); return; }
+  if (editingId) {
+    const p = state.projects.find(x => x.id === editingId);
+    if (p) {
+      p.name = name; p.desc = document.getElementById("p-desc").value.trim();
+      p.date = document.getElementById("p-date").value || null;
+    }
+    editingId = null;
+    saveState(); closeOverlay("overlay-project"); toast(t("toast.saved")); renderProjects();
+    return;
+  }
   state.projects.push({ id: uid(), name, desc: document.getElementById("p-desc").value.trim(),
     date: document.getElementById("p-date").value || null, status: "active", createdAt: Date.now() });
   saveState(); closeOverlay("overlay-project"); toast(t("toast.added")); renderProjects();
@@ -3468,6 +3879,42 @@ document.getElementById("btn-reset").onclick = () => {
 };
 
 document.getElementById("setup-link").onclick = (e) => { e.preventDefault(); showAuth("login"); };
+
+/* ============================================================
+   DIARIO — búsqueda, filtros y lector (handlers)
+   ============================================================ */
+document.getElementById("journal-search-input").addEventListener("input", (e) => {
+  journalFilters.text = e.target.value;
+  renderJournal();
+  // si el lector está abierto, refrescar el highlight
+  if (readerCurrentId) openJournalReader(readerCurrentId);
+});
+document.getElementById("journal-filter-mood").addEventListener("change", (e) => {
+  journalFilters.mood = e.target.value; renderJournal();
+});
+document.getElementById("journal-filter-date").addEventListener("change", (e) => {
+  journalFilters.date = e.target.value; renderJournal();
+});
+document.getElementById("journal-clear-filters").onclick = () => {
+  journalFilters = { text: "", mood: "", date: "" };
+  document.getElementById("journal-search-input").value = "";
+  document.getElementById("journal-filter-mood").value = "";
+  document.getElementById("journal-filter-date").value = "";
+  renderJournal();
+};
+// Lector: cerrar / editar / borrar
+document.getElementById("reader-back").onclick = closeJournalReader;
+document.getElementById("reader-edit").onclick = () => {
+  if (!readerCurrentId) return;
+  const id = readerCurrentId; closeJournalReader(); openJournalForm(id);
+};
+document.getElementById("reader-delete").onclick = () => {
+  if (!readerCurrentId) return;
+  const id = readerCurrentId;
+  confirmDelete(t("journal.confirmDelete"), () => {
+    deleteById("journal", id); saveState(); closeJournalReader(); renderJournal(); toast(t("toast.deleted"));
+  });
+};
 
 /* ============================================================
    AUTH — botones (Fase 1)
