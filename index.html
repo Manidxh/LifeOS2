@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050914">
-<meta name="description" content="LifeOS Ultimate — Tu sistema personal de productividad, hábitos, misiones RPG y crecimiento.">
-<title>LifeOS Ultimate — Sistema Personal</title>
+<meta name="description" content="LifeOS — Sistema de vida gamificado estilo anime: metas, hábitos, misiones, desafíos y crecimiento personal.">
+<title>LifeOS — Prototipo Gamificado</title>
 <!-- PWA: meta tags iOS para instalación en pantalla de inicio -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2608,24 +2608,115 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
   @media(min-width:760px) { .premium-dashboard { padding:22px 24px;margin-bottom:22px; }.pd-metrics { gap:12px; }.pd-metric { padding:14px; }.pd-week-bars { height:88px; }.pd-day-track { height:64px; }.pd-shortcuts { max-width:460px;margin-left:auto; } }
   @media(max-width:380px) { .premium-dashboard { padding:14px; }.pd-metric { padding:9px 7px; }.pd-metric-foot { font-size:8px; }.pd-week-bars { gap:6px; }.pd-shortcuts button { font-size:9px; } }
 
-  /* LifeOS Ultimate: capa de pulido y recordatorios */
-  .ultimate-notifications { border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border)); border-radius:18px; padding:16px; background:linear-gradient(145deg,color-mix(in srgb,var(--bg-elev) 94%,#10223a),var(--bg-elev)); }
-  .ultimate-note { color:var(--text-dim); font-size:12px; line-height:1.55; margin:0 0 14px; }
-  .ultimate-notifications .field { margin:0 0 12px; }
-  .ultimate-notifications input[type=time] { max-width:180px; }
-  .ultimate-notice-status { margin-top:10px; color:var(--text-mute); font-size:11px; line-height:1.45; }
-  .ultimate-notice-status[data-state="on"] { color:var(--success); }
-  .ultimate-notice-status[data-state="error"] { color:var(--danger); }
-  .ultimate-notifications .count[data-state="on"] { color:var(--success); border-color:color-mix(in srgb,var(--success) 35%,var(--border)); }
-  .progress-hero, .premium-dashboard, .ultimate-notifications { backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+  /* ============================================================
+     F8 — NOTIFICACIONES, ESTADÍSTICAS, PENALIZACIONES, DASHBOARD
+     Nuevos componentes sobre el design system existente.
+     ============================================================ */
+  /* Campana del topbar */
+  .icon-btn { position: relative; }
+  .notif-badge {
+    position: absolute; top: 2px; right: 2px; min-width: 15px; height: 15px; padding: 0 4px;
+    border-radius: 99px; background: var(--danger); color: #fff; font: 700 9px/15px var(--font-ui);
+    text-align: center; box-shadow: 0 0 0 2px var(--bg);
+  }
+  /* Panel de notificaciones */
+  .notif-sheet { display: flex; flex-direction: column; max-height: 82vh; }
+  .notif-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .notif-head h3 { margin: 0; }
+  .notif-head-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .notif-perm {
+    display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin-bottom: 10px;
+    background: color-mix(in srgb, var(--anime-blue) 10%, var(--bg-elev)); border: 1px solid color-mix(in srgb, var(--anime-blue) 30%, transparent);
+    border-radius: var(--radius-sm);
+  }
+  .notif-perm p { margin: 0; flex: 1; font-size: .72rem; color: var(--text-dim); display: flex; flex-direction: column; gap: 2px; }
+  .notif-perm p strong { color: var(--text); font-size: .8rem; }
+  .notif-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+  .notif-item {
+    display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--bg-elev); border: 1px solid var(--border);
+  }
+  .notif-item .n-ic {
+    width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--anime-blue) 16%, transparent); font-size: 1rem;
+  }
+  .notif-item.unread .n-ic { background: color-mix(in srgb, var(--anime-violet) 22%, transparent); }
+  .notif-item .n-body { flex: 1; min-width: 0; }
+  .notif-item .n-title { font-size: .84rem; font-weight: 700; color: var(--text); }
+  .notif-item .n-text { font-size: .74rem; color: var(--text-dim); line-height: 1.45; }
+  .notif-item .n-when { font-size: .64rem; color: var(--text-mute); margin-top: 3px; }
+  .notif-item .n-x { align-self: flex-start; }
+  .notif-item .n-x button { font-size: .78rem; padding: 3px 8px; border-radius: 6px; background: var(--bg-elev-2); color: var(--text-mute); }
+  .notif-empty { text-align: center; padding: 28px 10px; color: var(--text-mute); font-size: .8rem; }
+  .notif-empty .emoji { font-size: 1.8rem; display: block; margin-bottom: 8px; opacity: .7; }
+  .notif-perm-status {
+    font-size: .72rem; color: var(--text-dim); padding: 8px 10px; margin-bottom: 10px;
+    border-radius: var(--radius-sm); background: var(--bg-elev-2);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .notif-perm-status.ok { color: var(--success); }
+  .notif-perm-status.blocked { color: var(--warn); }
 
+  /* Formulario hábitos: fila recordatorio */
+  .toggle-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: .82rem; color: var(--text-dim); }
+  .toggle-row input { width: auto; }
+  .pen-policies { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 2px; }
+  .pen-policies .toggle-row { padding: 5px 0; }
 
-  /* ===== LIFEOS CHARACTER FORGE ===== */
-  .character-creator{margin:18px auto 4px;max-width:560px;text-align:left;padding:16px;border:1px solid rgba(112,132,190,.25);border-radius:18px;background:linear-gradient(145deg,rgba(13,19,39,.94),rgba(22,16,39,.9));box-shadow:0 16px 42px rgba(0,0,0,.2);}
-  .cc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.cc-kicker{font-size:.62rem;letter-spacing:.2em;color:#8f9bc7;font-weight:800}.cc-head h3{margin:4px 0;font-size:1.05rem;color:#f0f2ff}.cc-head p{margin:0;color:#9da7c4;font-size:.76rem;line-height:1.45;max-width:390px}.cc-rune{font-size:1.8rem;color:#9a82ff;text-shadow:0 0 18px #7655ff}.cc-preview{height:150px;display:flex;align-items:center;justify-content:center;margin:10px 0 14px;border-radius:14px;background:radial-gradient(ellipse at 50% 65%,rgba(95,83,194,.22),transparent 65%),linear-gradient(180deg,rgba(255,255,255,.025),transparent);overflow:hidden}.cc-preview .char-wrap{transform:scale(1.3)}.cc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cc-fields label,.cc-colors label{display:flex;flex-direction:column;gap:5px;font-size:.72rem;color:#aeb8d4}.cc-fields input,.cc-fields select{width:100%;min-width:0;background:#0b1020;color:#eef1ff;border:1px solid rgba(135,151,202,.28);border-radius:9px;padding:9px;font:inherit}.cc-colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.cc-colors input{width:100%;height:34px;padding:2px;border-radius:8px;border:1px solid rgba(135,151,202,.28);background:#0b1020}.cc-actions{display:flex;gap:8px;margin-top:14px}.cc-note{font-size:.68rem;color:#818eaf;margin-top:9px}@media(max-width:420px){.character-creator{padding:13px}.cc-fields{gap:8px}.cc-colors{gap:6px}.cc-colors label{font-size:.65rem}}
-  @media(prefers-reduced-motion:reduce){.character-creator *{animation:none!important;transition:none!important}}
+  /* Centro de estadísticas */
+  .stats-toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  .stats-range { max-width: 220px; }
+  .stats-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stats-overview .so-box {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 10px; text-align: center;
+  }
+  .stats-overview .so-box .v { font: 700 1.25rem/1.1 var(--font-display); color: var(--text); }
+  .stats-overview .so-box .l { font-size: .62rem; color: var(--text-mute); text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
+  .stats-overview .so-box .delta { font-size: .66rem; margin-top: 3px; color: var(--text-mute); }
+  .stats-overview .so-box .delta.up { color: var(--success); }
+  .stats-overview .so-box .delta.down { color: var(--danger); }
+  .stat-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  .stat-card h3 { margin: 0 0 2px; font: 700 .92rem/1.3 var(--font-ui); color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .stat-card .sc-sub { font-size: .68rem; color: var(--text-mute); margin-bottom: 10px; }
+  .stat-card canvas { display: block; width: 100%; max-width: 100%; height: auto; }
+  .sc-chart-wrap { position: relative; touch-action: pan-y; }
+  .sc-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
+  .sc-legend span { font-size: .68rem; color: var(--text-dim); display: flex; align-items: center; gap: 5px; }
+  .sc-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .sc-empty { padding: 18px 10px; text-align: center; color: var(--text-mute); font-size: .78rem; }
+  .sc-empty .emoji { font-size: 1.6rem; display: block; margin-bottom: 6px; opacity: .7; }
+  .sc-tip {
+    position: absolute; pointer-events: none; z-index: 5; padding: 7px 10px; border-radius: 9px;
+    background: rgba(8,12,24,.94); border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0,0,0,.5);
+    font: 600 .72rem/1.5 var(--font-ui); color: var(--text); max-width: 220px;
+    transform: translate(-50%, -110%); transition: opacity .12s ease; opacity: 0;
+  }
+  .sc-tip.on { opacity: 1; }
+  .sc-tip b { color: var(--anime-blue-bright); }
+  [data-theme="light"] .sc-tip { background: rgba(255,255,255,.96); }
+
+  /* Personalización del dashboard */
+  .customize-sub { font-size: .74rem; color: var(--text-mute); margin: 4px 0 12px; }
+  .customize-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .customize-list li {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--bg-elev); border: 1px solid var(--border); font-size: .82rem;
+  }
+  .customize-list li.dragging { opacity: .45; border-style: dashed; }
+  .customize-list .cz-check { flex-shrink: 0; }
+  .customize-list .cz-name { flex: 1; user-select: none; }
+  .customize-list .cz-up, .customize-list .cz-down {
+    flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg-elev-2); color: var(--text-dim); font-size: .9rem; display: flex; align-items: center; justify-content: center;
+  }
+  .customize-list .cz-up:disabled, .customize-list .cz-down:disabled { opacity: .3; }
+  .customize-list .hint-num {
+    flex-shrink: 0; width: 22px; height: 22px; border-radius: 7px; background: var(--bg-elev-2);
+    color: var(--text-mute); font: 700 .68rem/22px var(--font-ui); text-align: center;
+  }
+  [data-widget].w-hidden { display: none !important; }
+
 </style>
 </head>
 <body data-page="today">
@@ -2641,6 +2732,10 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       <div class="lvl" id="tb-lvl">LV. 1</div>
       <div class="bar"><span id="tb-bar" style="width:0%"></span></div>
     </div>
+    <button class="icon-btn" id="btn-notifications" title="Notificaciones / Notifications" aria-label="Notificaciones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-4.4 0"/></svg>
+      <span class="notif-badge" id="notif-badge" hidden></span>
+    </button>
     <button class="icon-btn" id="btn-global-search" title="Buscar en LifeOS (⌘K / Ctrl+K)" aria-label="Buscar en LifeOS">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
     </button>
@@ -2721,12 +2816,12 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       <div class="pd-shortcuts">
         <button type="button" data-pd-nav="progress"><span>↗</span> Ver progreso</button>
         <button type="button" data-pd-nav="challenges"><span>⚔</span> Desafíos</button>
-        <button type="button" data-pd-nav="assistant"><span>✧</span> Coach IA</button>
+        <button type="button" id="pd-customize"><span>✥</span> <span data-i18n="today.customize">Personalizar</span></button>
       </div>
     </section>
 
     <!-- F5 · BLOQUE 1: Resumen de objetivos activos -->
-    <div class="section" id="today-goals-summary">
+    <div class="section" data-widget="today-goals-summary" id="today-goals-summary">
       <div class="section-head">
         <h2 data-i18n="today.activeGoals">Objetivos activos</h2>
         <span class="count" id="active-goals-count">0</span>
@@ -2735,12 +2830,12 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
     </div>
 
     <!-- F5 · BLOQUE 8: Siguiente acción recomendada (determinista, sin IA) -->
-    <div class="section" id="today-next-action">
+    <div class="section" data-widget="today-next-action" id="today-next-action">
       <div class="section-head"><h2 data-i18n="today.nextAction">Siguiente acción recomendada</h2></div>
       <div id="next-action-card"></div>
     </div>
 
-    <div class="section">
+    <div class="section" data-widget="widget-challenge">
       <div class="section-head">
         <h2 data-i18n="today.challenge">Desafío del día</h2>
         <span class="count" id="today-challenge-streak"></span>
@@ -2749,7 +2844,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
     </div>
 
     <!-- F5 · BLOQUE 5: Desafíos activos extendidos (semanal / mensual / jefe) -->
-    <div class="section" id="today-ext-challenges" style="display:none">
+    <div class="section" data-widget="today-ext-challenges" id="today-ext-challenges" style="display:none">
       <div class="section-head">
         <h2 data-i18n="today.activeChallenges">Desafíos activos</h2>
         <button class="btn ghost btn-sm" id="btn-today-extch-all" data-i18n="today.seeAll">Ver todos</button>
@@ -2758,7 +2853,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
     </div>
 
     <!-- Misiones diarias v2 (v7): 3-5 misiones del motor de selección local -->
-    <div class="section" data-gamified id="dm-section">
+    <div class="section" data-gamified data-widget="dm-section" id="dm-section">
       <div class="section-head">
         <h2 data-i18n="dm.title">Misiones de hoy</h2>
         <span class="count" id="dm-count">0/0</span>
@@ -2767,7 +2862,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
     </div>
 
     <!-- F5 · BLOQUE 6: Progreso diario y XP obtenida hoy -->
-    <div class="section" data-gamified id="today-xp-section">
+    <div class="section" data-gamified data-widget="today-xp-section" id="today-xp-section">
       <div class="section-head"><h2 data-i18n="today.dailyProgress">Progreso de hoy</h2></div>
       <div class="stats-grid" id="today-progress-stats">
         <div class="stat-box"><div class="v" id="tp-xp">+0</div><div class="l" data-i18n="today.xpToday">XP hoy</div></div>
@@ -2776,7 +2871,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       </div>
     </div>
 
-    <div class="quote-card" id="quote-card">
+    <div class="quote-card" data-widget="quote-card" id="quote-card">
       <div class="quote-body">
         <p class="quote-text" id="quote-text"></p>
         <div class="quote-foot">
@@ -2794,7 +2889,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       </div>
     </div>
 
-    <div class="section">
+    <div class="section" data-widget="widget-focus">
       <div class="section-head"><h2 data-i18n="today.focus">Objetivo en foco</h2></div>
       <div class="focus-card" id="focus-card">
         <div class="label" data-i18n="today.noFocus">Sin objetivo activo</div>
@@ -2804,7 +2899,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       </div>
     </div>
 
-    <div class="section">
+    <div class="section" data-widget="widget-tasks">
       <div class="section-head">
         <h2 data-i18n="today.tasks">Tareas de hoy</h2>
         <span class="count" id="tasks-count">0</span>
@@ -2812,7 +2907,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       <div id="task-list"></div>
     </div>
 
-    <div class="section">
+    <div class="section" data-widget="widget-habits">
       <div class="section-head">
         <h2 data-i18n="today.habits">Hábitos de hoy</h2>
         <span class="count" id="habits-count">0/0</span>
@@ -2820,7 +2915,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       <div class="habit-row" id="habit-row"></div>
     </div>
 
-    <div class="rv-mini" id="daily-review-card">
+    <div class="rv-mini" data-widget="widget-review" id="daily-review-card">
       <span class="ic">🌙</span>
       <div class="grow">
         <div class="t" data-i18n="review.dailyTitle">Revisión del día</div>
@@ -2958,6 +3053,7 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
     <div class="seg goals-tabs" id="progress-tabs" role="tablist" aria-label="Personaje" style="margin-bottom:14px">
       <button data-pv="char" class="active" data-i18n="progress.tabChar">Personaje</button>
       <button data-pv="patterns" data-i18n="analysis.title">Análisis</button>
+      <button data-pv="stats" data-i18n="progress.tabStats">Estadísticas</button>
       <button data-pv="reviews" data-i18n="review.title">Revisiones</button>
     </div>
     <div class="goals-view" id="progress-view-char">
@@ -2987,24 +3083,6 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
         <button class="btn btn-sm btn-ghost" id="btn-avatar-remove" data-i18n="progress.removeAvatar" style="display:none">Quitar</button>
       </div>
       <input type="file" id="avatar-file-input" accept="image/*" style="display:none">
-      <div class="character-creator" id="character-creator">
-        <div class="cc-head"><div><div class="cc-kicker">CHARACTER FORGE</div><h3>Forja tu personaje</h3><p>Personaliza tu aspecto. Tu evolución y tus objetos se conservarán al subir de nivel.</p></div><span class="cc-rune">✦</span></div>
-        <div class="cc-preview" id="cc-preview"></div>
-        <div class="cc-fields">
-          <label>Nombre del personaje<input id="cc-name" maxlength="20" placeholder="Shadow" autocomplete="off"></label>
-          <label>Presentación<select id="cc-presentation"><option value="neutral">Neutra</option><option value="masculine">Masculina</option><option value="feminine">Femenina</option></select></label>
-          <label>Peinado<select id="cc-hairstyle"><option value="fringe">Flequillo</option><option value="long">Largo</option><option value="spiky">Erizado</option><option value="hood">Capucha</option></select></label>
-          <label>Arma<select id="cc-weapon"><option value="sword">Espada</option><option value="staff">Bastón rúnico</option><option value="scythe">Guadaña</option><option value="none">Sin arma</option></select></label>
-        </div>
-        <div class="cc-colors">
-          <label>Cabello<input id="cc-hair" type="color" value="#171b35"></label>
-          <label>Armadura<input id="cc-armor" type="color" value="#171b2d"></label>
-          <label>Detalles<input id="cc-accent" type="color" value="#54c8ff"></label>
-          <label>Aura<input id="cc-aura" type="color" value="#7655ff"></label>
-        </div>
-        <div class="cc-actions"><button class="btn btn-sm" id="cc-save">Guardar apariencia</button><button class="btn btn-sm btn-ghost" id="cc-reset">Restablecer</button></div>
-        <div class="cc-note" id="cc-note">Los cambios se aplican al guardar. Tu nivel y XP no se modifican.</div>
-      </div>
     </div>
 
     <div class="section" data-gamified>
@@ -3078,6 +3156,17 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
     </div><!-- /progress-view-char (Estabilización A) -->
     <div class="goals-view hidden" id="progress-view-patterns">
       <div id="analysis-list"></div>
+    </div>
+    <!-- F5: Centro de estadísticas — gráficos interactivos con datos reales -->
+    <div class="goals-view hidden" id="progress-view-stats">
+      <div class="stats-toolbar">
+        <div class="seg stats-range" id="stats-range" role="tablist" aria-label="Rango">
+          <button data-v="7" class="active">7 d</button>
+          <button data-v="30">30 d</button>
+          <button data-v="90">90 d</button>
+        </div>
+      </div>
+      <div id="stats-center"></div>
     </div>
     <div class="goals-view hidden" id="progress-view-reviews">
       <div id="rv-reminder"></div>
@@ -3335,17 +3424,6 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       </div>
     </div>
 
-    <div class="section ultimate-notifications" id="ultimate-notifications">
-      <div class="section-head"><h2>🔔 Recordatorios inteligentes</h2><span class="count" id="notification-status-chip">OFF</span></div>
-      <p class="ultimate-note">LifeOS elegirá un recordatorio según tus tareas, hábitos y misiones pendientes. La notificación se programa localmente y requiere que la aplicación esté abierta a la hora elegida.</p>
-      <div class="field"><label for="set-reminder-time">Hora del recordatorio diario</label><input id="set-reminder-time" type="time" value="20:30"></div>
-      <div class="btn-row">
-        <button class="btn" id="btn-enable-reminders" type="button">Activar recordatorios</button>
-        <button class="btn ghost" id="btn-test-reminder" type="button">Probar</button>
-      </div>
-      <div class="ultimate-notice-status" id="notification-help" role="status" aria-live="polite">Desactivados. Puedes activarlos cuando quieras.</div>
-    </div>
-
     <div class="section" data-gamified>
       <div class="section-head"><h2 data-i18n="settings.missionsCfg">Misiones diarias</h2></div>
       <div class="field"><label data-i18n="settings.availMin">Tiempo disponible al día</label><br>
@@ -3360,6 +3438,49 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
       <div class="xp-config-grid" id="xp-config-grid"></div>
       <div style="margin-top:10px">
         <button class="btn" id="btn-xp-reset" data-i18n="settings.xpReset">Restablecer valores</button>
+      </div>
+    </div>
+
+    <!-- F8: penalizaciones configurables (OFF por defecto; nunca resta XP ganado) -->
+    <div class="section" data-gamified id="section-penalties">
+      <div class="section-head"><h2 data-i18n="settings.penalties">Penalizaciones</h2></div>
+      <div class="field"><small data-i18n="settings.penaltiesHint" style="display:block;margin-bottom:10px">Qué ocurre cuando rompes una racha o abandonas una misión. Desactivado por defecto: LifeOS premia la constancia, no castiga los tropiezos.</small></div>
+      <label class="toggle-row"><input type="checkbox" id="set-penalties-on"><span data-i18n="settings.penaltiesOn">Activar penalizaciones</span></label>
+      <div class="field" style="margin-top:10px">
+        <label data-i18n="settings.penaltyAmount">XP a restar (0–20)</label>
+        <input type="number" id="set-penalty-amount" min="0" max="20" step="1" value="5">
+        <small data-i18n="settings.penaltyAmountHint" style="display:block;margin-top:4px">Se aplica como XP pendiente de recuperar. Nunca baja tu nivel ni borra logros.</small>
+      </div>
+      <div class="pen-policies" id="pen-policies">
+        <label class="toggle-row"><input type="checkbox" id="pen-mission"><span data-i18n="settings.penMission">Misión abandonada</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pen-streak"><span data-i18n="settings.penStreak">Racha de hábito rota (7+ días)</span></label>
+      </div>
+    </div>
+
+    <!-- F8: notificaciones inteligentes -->
+    <div class="section" id="section-notifications">
+      <div class="section-head"><h2 data-i18n="settings.notifications">Notificaciones</h2></div>
+      <div class="field"><small data-i18n="settings.notifHint" style="display:block;margin-bottom:10px">Recordatorios que se disparan aunque la app esté cerrada (requieren permiso del sistema). Todo se programa y calcula en tu dispositivo; nada se envía a ningún servidor.</small></div>
+      <div class="notif-perm-status" id="notif-perm-status"></div>
+      <label class="toggle-row"><input type="checkbox" id="set-notif-habits"><span data-i18n="settings.notifHabits">Recordatorio de hábitos</span></label>
+      <label class="toggle-row"><input type="checkbox" id="set-notif-review"><span data-i18n="settings.notifReview">Resumen diario</span></label>
+      <label class="toggle-row"><input type="checkbox" id="set-notif-weekly"><span data-i18n="settings.notifWeekly">Resumen semanal</span></label>
+      <label class="toggle-row"><input type="checkbox" id="set-notif-streak"><span data-i18n="settings.notifStreak">Avisos de rachas en peligro</span></label>
+      <div class="field" style="margin-top:10px">
+        <label data-i18n="settings.notifTime">Hora del resumen diario</label>
+        <input type="time" id="set-notif-review-time" value="21:00">
+      </div>
+      <div class="field">
+        <label data-i18n="settings.notifWeeklyDay">Día del resumen semanal</label>
+        <select id="set-notif-weekly-day">
+          <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option>
+          <option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option>
+          <option value="0" selected>Domingo</option>
+        </select>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn ghost" id="btn-notif-perm" data-i18n="settings.notifPermBtn">Permitir notificaciones</button>
+        <button class="btn ghost" id="btn-notif-schedule" data-i18n="settings.notifScheduleBtn">Reprogramar ahora</button>
       </div>
     </div>
 
@@ -3453,6 +3574,40 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
     <input id="global-search-input" type="search" placeholder="Busca tareas, hábitos, objetivos, notas…" autocomplete="off" aria-label="Buscar en todos tus datos">
     <div id="global-search-results" class="global-search-results" role="listbox" aria-label="Resultados de búsqueda">
       <div class="global-search-hint">Escribe para buscar en tu espacio personal.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Centro de notificaciones (F8) ===================== -->
+<div class="overlay" id="overlay-notifications" role="dialog" aria-modal="true" aria-labelledby="notif-title">
+  <div class="sheet notif-sheet">
+    <div class="notif-head">
+      <h3 id="notif-title" data-i18n="notif.title">Notificaciones</h3>
+      <div class="notif-head-actions">
+        <button class="btn ghost btn-sm" id="btn-notif-test" data-i18n="notif.test">Probar</button>
+        <button class="btn ghost btn-sm" id="btn-notif-clear" data-i18n="notif.clear">Limpiar</button>
+        <button class="btn ghost btn-sm" data-close data-i18n="common.close">Cerrar</button>
+      </div>
+    </div>
+    <div class="notif-perm" id="notif-perm" style="display:none">
+      <span>🔔</span>
+      <p><strong data-i18n="notif.enableTitle">Activa los recordatorios</strong>
+      <span data-i18n="notif.enableBody">Permite las notificaciones para recibir avisos de hábitos, misiones y resúmenes aunque la app esté cerrada.</span></p>
+      <button class="btn btn-sm" id="btn-notif-enable" data-i18n="notif.enableBtn">Activar</button>
+    </div>
+    <div class="notif-list" id="notif-list" role="list" aria-label="Historial de notificaciones"></div>
+  </div>
+</div>
+
+<!-- ===================== Personalización del dashboard (F8) ===================== -->
+<div class="overlay" id="overlay-customize" role="dialog" aria-modal="true" aria-labelledby="customize-title">
+  <div class="sheet">
+    <h3 id="customize-title" data-i18n="customize.title">Personaliza tu panel de hoy</h3>
+    <p class="customize-sub" data-i18n="customize.sub">Elige qué bloques se muestran y en qué orden. Tus tarjetas más usadas, arriba.</p>
+    <ul class="customize-list" id="customize-list"></ul>
+    <div class="btn-row">
+      <button class="btn ghost" data-close data-i18n="common.cancel">Cancelar</button>
+      <button class="btn full" id="customize-save" data-i18n="customize.save">Guardar</button>
     </div>
   </div>
 </div>
@@ -3562,6 +3717,14 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
         <button data-v="#ef4444" style="background:#ef4444"></button>
         <button data-v="#ec4899" style="background:#ec4899"></button>
         <button data-v="#06b6d4" style="background:#06b6d4"></button>
+      </div>
+    </div>
+    <!-- F8: recordatorio local del hábito (se dispara con NotifyService si está permitido) -->
+    <div class="field">
+      <label data-i18n="habitform.reminder">Recordatorio (opcional)</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="h-reminder" type="time" style="flex:1">
+        <small style="flex:1.4;color:var(--text-mute)" data-i18n="habitform.reminderHint">Solo si activaste las notificaciones en Ajustes.</small>
       </div>
     </div>
     <div class="btn-row">
@@ -3860,7 +4023,7 @@ function cloudToState(rows, s) {
     const p = rows.profile[0];
     s.profile.name = p.name || ""; s.profile.timezone = p.timezone || "Europe/Madrid";
     s.profile.locale = p.locale || "es"; s.profile.theme = p.theme || "system";
-    if (p.game_settings) { s.gameSettings = Object.assign(s.gameSettings, p.game_settings); if (p.game_settings.characterAppearance) s.game.character = Object.assign({}, s.game.character || {}, p.game_settings.characterAppearance); }
+    if (p.game_settings) s.gameSettings = Object.assign(s.gameSettings, p.game_settings);
   }
   if (rows.goals)    s.goals    = rows.goals.map(r => ({ id: r.id, title: r.title, desc: r.desc||"", type: r.type, status: r.status, priority: r.priority, date: r.date, createdAt: r.created_at }));
   if (rows.habits)   s.habits   = rows.habits.map(r => ({ id: r.id, name: r.name, emoji: r.emoji, freq: r.freq, days: r.days||[], target: r.target, min: r.min, unit: r.unit, color: r.color, reminder: r.reminder || null }));
@@ -4296,6 +4459,57 @@ const I18N = {
     "journal.searchPlaceholder":"Buscar palabras clave...","journal.allMoods":"Todos los ánimos","journal.clearFilters":"Limpiar","journal.noResults":"No hay entradas que coincidan con la búsqueda",
     // Gamificación
     "game.levelUp":"¡SUBIDA DE NIVEL!","game.level":"NIVEL","game.achievement":"¡LOGRO DESBLOQUEADO!","game.transformation":"¡NUEVA FORMA DESBLOQUEADA!",
+    /* F8 — notificaciones, estadísticas, penalizaciones, personalización */
+    "notif.title":"Notificaciones","notif.test":"Probar","notif.clear":"Limpiar",
+    "notif.enableTitle":"Activa los recordatorios","notif.enableBody":"Permite las notificaciones para recibir avisos de hábitos, misiones y resúmenes aunque la app esté cerrada.","notif.enableBtn":"Activar",
+    "notif.empty":"Todo tranquilo. Aquí verás los recordatorios y avisos que se disparen.","notif.emptyEmoji":"🔔",
+    "notif.justNow":"ahora","notif.minAgo":"hace {n} min","notif.hourAgo":"hace {n} h","notif.yesterday":"ayer",
+    "notif.habit.title":"🎯 Tu día sigue en pie",
+    "notif.habit.body":"Tienes hábitos pendientes: {list}. Un registro pequeño ya mantiene la racha.",
+    "notif.review.title":"🌙 ¿Cómo ha ido hoy?",
+    "notif.review.body":"Cierra el día con la revisión diaria: 2 minutos y +15 XP. Recuerda tu mejor momento.",
+    "notif.weekly.title":"📅 Resumen de la semana",
+    "notif.weekly.body":"Esta semana: {t} tareas y {h} hábitos completados. Abre tu panel para ver los patrones.",
+    "notif.streak.title":"🔥 Racha en peligro",
+    "notif.streak.body":"{name} lleva {n} días. Si no lo registras hoy, mañana la racha vuelve a cero.",
+    "notif.achv.title":"🏅 Logro desbloqueado",
+    "notif.achv.body":"{name} (+{xp} XP). Tu constancia sigue sumando.",
+    "notif.perms.granted":"✅ Notificaciones permitidas. Se programan en tu dispositivo, sin servidores.",
+    "notif.perms.denied":"⚠️ Notificaciones bloqueadas. Habilítalas en Ajustes del sistema (iOS: Ajustes > LifeOS > Notificaciones).",
+    "notif.perms.default":"ℹ️ Permiso sin decidir. Pulsa «Permitir notificaciones» para activar los recordatorios.",
+    "notif.scheduled":"Programadas: {n} alarmas activas",
+    "settings.notifications":"Notificaciones",
+    "settings.notifHint":"Recordatorios que se disparan aunque la app esté cerrada (requieren permiso del sistema). Todo se programa y calcula en tu dispositivo; nada se envía a ningún servidor.",
+    "settings.notifHabits":"Recordatorio de hábitos (20:30)",
+    "settings.notifReview":"Resumen diario","settings.notifWeekly":"Resumen semanal","settings.notifStreak":"Avisos de rachas en peligro",
+    "settings.notifTime":"Hora del resumen diario","settings.notifWeeklyDay":"Día del resumen semanal",
+    "settings.notifPermBtn":"Permitir notificaciones","settings.notifScheduleBtn":"Reprogramar ahora",
+    "settings.notifRescheduled":"Alarmas reprogramadas",
+    "settings.penalties":"Penalizaciones","settings.penaltiesHint":"Qué ocurre cuando rompes una racha o abandonas una misión. Desactivado por defecto: LifeOS premia la constancia, no castiga los tropiezos.",
+    "settings.penaltiesOn":"Activar penalizaciones","settings.penaltyAmount":"XP a restar (0–20)",
+    "settings.penaltyAmountHint":"Se aplica como XP pendiente de recuperar. Nunca baja tu nivel ni borra logros.",
+    "settings.penMission":"Misión abandonada","settings.penStreak":"Racha de hábito rota (7+ días)",
+    "toast.penaltyApplied":"−{n} XP (recuperables): {reason}",
+    "progress.tabStats":"Estadísticas",
+    "stats.range":"Rango",
+    "stats.overview":"Resumen del periodo",
+    "stats.tasksDone":"Tareas","stats.habitRate":"Cumplimiento","stats.focusMin":"Foco","stats.xpEarned":"XP",
+    "stats.vsPrev":"vs. periodo anterior",
+    "stats.tasksChart":"Productividad diaria","stats.tasksChartSub":"Tareas completadas por día (toca un punto para ver el detalle)",
+    "stats.habitsChart":"Cumplimiento de hábitos","stats.habitsChartSub":"Porcentaje medio de hábitos completados por día",
+    "stats.xpChart":"Evolución de XP","stats.xpChartSub":"XP acumulada por día — tu curva de nivel",
+    "stats.focusChart":"Tiempo de foco","stats.focusChartSub":"Minutos de concentración por día",
+    "stats.streakChart":"Rachas activas","stats.streakChartSub":"Días consecutivos por hábito (mínimo 3 para aparecer)",
+    "stats.goalsChart":"Evolución de objetivos","stats.goalsChartSub":"Progreso medio de tus objetivos activos por semana",
+    "stats.weekdayChart":"Productividad por día de la semana","stats.weekdayChartSub":"Media de tareas completadas — detecta tus mejores días",
+    "stats.empty":"Sin datos en este rango","stats.emptyEmoji":"📊",
+    "stats.noPrev":"sin datos previos",
+    "today.customize":"Personalizar",
+    "customize.title":"Personaliza tu panel de hoy","customize.sub":"Elige qué bloques se muestran y en qué orden. Tus tarjetas más usadas, arriba.",
+    "customize.save":"Guardar","customize.saved":"Panel actualizado",
+    "widget.challenge":"Desafío del día","widget.focus":"Objetivo en foco","widget.tasks":"Tareas de hoy","widget.habits":"Hábitos de hoy",
+    "widget.review":"Revisión del día","widget.quote":"Frase del día","widget.nextAction":"Siguiente acción","widget.goals":"Objetivos activos",
+    "widget.missions":"Misiones de hoy","widget.xpToday":"Progreso de hoy","widget.extch":"Desafíos activos",
     "game.goalCompleted":"¡OBJETIVO COMPLETADO!","game.projectCompleted":"¡PROYECTO COMPLETADO!","game.streak":"¡RACHA EN LLAMAS!",
     "game.tapToContinue":"Toca para continuar","game.skip":"Saltar","game.xp":"XP","game.noTitle":"Sin título",
     "game.formInitial":"Forma Inicial","game.formInitialDesc":"El inicio de tu camino","game.formAura":"Forma con Aura","game.formAuraDesc":"Tu determinación se vuelve visible",
@@ -4454,6 +4668,57 @@ const I18N = {
     "habits.incHint":"Log habit",
     "journal.searchPlaceholder":"Search keywords...","journal.allMoods":"All moods","journal.clearFilters":"Clear","journal.noResults":"No entries match your search",
     "game.levelUp":"LEVEL UP!","game.level":"LEVEL","game.achievement":"ACHIEVEMENT UNLOCKED!","game.transformation":"NEW FORM UNLOCKED!",
+    /* F8 — notifications, stats, penalties, customization */
+    "notif.title":"Notifications","notif.test":"Test","notif.clear":"Clear",
+    "notif.enableTitle":"Turn on reminders","notif.enableBody":"Allow notifications to get habit, mission and summary alerts even when the app is closed.","notif.enableBtn":"Enable",
+    "notif.empty":"All quiet. Reminders and alerts you trigger will appear here.","notif.emptyEmoji":"🔔",
+    "notif.justNow":"just now","notif.minAgo":"{n} min ago","notif.hourAgo":"{n} h ago","notif.yesterday":"yesterday",
+    "notif.habit.title":"🎯 Your day is still on",
+    "notif.habit.body":"You have pending habits: {list}. One small check-in keeps the streak alive.",
+    "notif.review.title":"🌙 How was today?",
+    "notif.review.body":"Close the day with the daily review: 2 minutes and +15 XP. Recall your best moment.",
+    "notif.weekly.title":"📅 Weekly summary",
+    "notif.weekly.body":"This week: {t} tasks and {h} habits completed. Open your panel to see the patterns.",
+    "notif.streak.title":"🔥 Streak at risk",
+    "notif.streak.body":"{name} is at {n} days. If you don't log it today, the streak resets tomorrow.",
+    "notif.achv.title":"🏅 Achievement unlocked",
+    "notif.achv.body":"{name} (+{xp} XP). Your consistency keeps adding up.",
+    "notif.perms.granted":"✅ Notifications allowed. They are scheduled on your device, no servers involved.",
+    "notif.perms.denied":"⚠️ Notifications blocked. Enable them in system Settings (iOS: Settings > LifeOS > Notifications).",
+    "notif.perms.default":"ℹ️ Permission not decided yet. Tap “Allow notifications” to enable reminders.",
+    "notif.scheduled":"Scheduled: {n} active alarms",
+    "settings.notifications":"Notifications",
+    "settings.notifHint":"Reminders that fire even when the app is closed (system permission required). Everything is scheduled and computed on your device; nothing is sent to any server.",
+    "settings.notifHabits":"Habit reminder (20:30)",
+    "settings.notifReview":"Daily summary","settings.notifWeekly":"Weekly summary","settings.notifStreak":"Streak-at-risk alerts",
+    "settings.notifTime":"Daily summary time","settings.notifWeeklyDay":"Weekly summary day",
+    "settings.notifPermBtn":"Allow notifications","settings.notifScheduleBtn":"Reschedule now",
+    "settings.notifRescheduled":"Alarms rescheduled",
+    "settings.penalties":"Penalties","settings.penaltiesHint":"What happens when you break a streak or abandon a mission. Off by default: LifeOS rewards consistency, it doesn't punish slip-ups.",
+    "settings.penaltiesOn":"Enable penalties","settings.penaltyAmount":"XP to subtract (0–20)",
+    "settings.penaltyAmountHint":"Applied as recoverable XP. Never lowers your level or deletes achievements.",
+    "settings.penMission":"Mission abandoned","settings.penStreak":"Habit streak broken (7+ days)",
+    "toast.penaltyApplied":"−{n} XP (recoverable): {reason}",
+    "progress.tabStats":"Statistics",
+    "stats.range":"Range",
+    "stats.overview":"Period overview",
+    "stats.tasksDone":"Tasks","stats.habitRate":"Adherence","stats.focusMin":"Focus","stats.xpEarned":"XP",
+    "stats.vsPrev":"vs. previous period",
+    "stats.tasksChart":"Daily productivity","stats.tasksChartSub":"Tasks completed per day (tap a point for details)",
+    "stats.habitsChart":"Habit adherence","stats.habitsChartSub":"Average share of habits completed per day",
+    "stats.xpChart":"XP evolution","stats.xpChartSub":"Cumulative XP per day — your level curve",
+    "stats.focusChart":"Focus time","stats.focusChartSub":"Focus minutes per day",
+    "stats.streakChart":"Active streaks","stats.streakChartSub":"Consecutive days per habit (min 3 to appear)",
+    "stats.goalsChart":"Goal evolution","stats.goalsChartSub":"Average progress of your active goals per week",
+    "stats.weekdayChart":"Productivity by weekday","stats.weekdayChartSub":"Average tasks completed — spot your best days",
+    "stats.empty":"No data in this range","stats.emptyEmoji":"📊",
+    "stats.noPrev":"no previous data",
+    "today.customize":"Customize",
+    "customize.title":"Customize your today panel","customize.sub":"Choose which blocks are shown and in which order. Your most-used cards, on top.",
+    "customize.save":"Save","customize.saved":"Panel updated",
+    "widget.challenge":"Daily challenge","widget.focus":"Goal in focus","widget.tasks":"Today's tasks","widget.habits":"Today's habits",
+    "widget.review":"Daily review","widget.quote":"Quote of the day","widget.nextAction":"Next action","widget.goals":"Active goals",
+    "widget.missions":"Today's missions","widget.xpToday":"Today's progress","widget.extch":"Active challenges",
     "game.goalCompleted":"GOAL COMPLETED!","game.projectCompleted":"PROJECT COMPLETED!","game.streak":"STREAK ON FIRE!",
     "game.tapToContinue":"Tap to continue","game.skip":"Skip","game.xp":"XP","game.noTitle":"No title",
     "game.formInitial":"Initial Form","game.formInitialDesc":"The start of your journey","game.formAura":"Aura Form","game.formAuraDesc":"Your resolve becomes visible",
@@ -4644,16 +4909,12 @@ const defaultGame = {
   perfectDays: 0,        // días con todos los hábitos completos
   selectedTitle: "none",
   seenForms: [1],        // formas ya vistas (para no re-animar)
-  avatarImg: null,       // data URL del avatar del usuario (null = usar personaje procedural)
-  character: { enabled: true, name: "Shadow", presentation: "neutral", hair: "#171b35", armor: "#171b2d", accent: "#54c8ff", aura: "#7655ff", hairstyle: "fringe", weapon: "sword" },
+  avatarImg: null,       // data URL del avatar del usuario (null = usar SVG por defecto)
 };
 const defaultGameSettings = {
   gameEnabled: true,
   animations: true,
   reducedMotion: false,
-  notificationsEnabled: false,
-  notificationTime: "20:30",
-  notificationLastDate: "",
   intensity: 1,            // 0=mínima, 1=normal, 2=cinemática
   intensityTouched: false, // false = el usuario nunca movió el slider (auto-upgrade a 2 en desktop)
   sounds: false,
@@ -4670,8 +4931,23 @@ const defaultGameSettings = {
   dailyMissionLog: [],      // [{d,tid,cat,diff,st}] — últimos 90 días (no-repetición y estadísticas)
   extChallenges: {},        // { week:{key,tid,st,ts}, month:{...}, boss:{...} } — desafíos extendidos
   quoteFavorites: [],       // ids de frases guardadas como favoritas
-  characterAppearance: { enabled:true, name:"Shadow", presentation:"neutral", hairstyle:"fringe", weapon:"sword", hair:"#171b35", armor:"#171b2d", accent:"#54c8ff", aura:"#7655ff" },
   quoteLog: [],             // ids de las frases diarias mostradas (últimas 30)
+  // ---- v9 (F8): notificaciones y penalizaciones (off por defecto) ----
+  notifications: {          // opt-in; todo se programa en el dispositivo
+    enabled: false,
+    habits: false,          // recordatorio diario de hábitos pendientes (20:30)
+    review: false,          // resumen diario (hora configurable)
+    weekly: false,          // resumen semanal (día configurable)
+    streak: false,          // avisos de rachas en peligro (misma hora del resumen)
+    reviewTime: "21:00",
+    weeklyDay: 0,           // 0=domingo … 6=sábado
+  },
+  penalties: {              // off por defecto; XP nunca baja de 0
+    enabled: false,
+    amount: 5,              // 0–20 XP
+    mission: false,         // misión abandonada
+    streak: false,          // racha de hábito rota con 7+ días
+  },
 };
 
 /* ============================================================
@@ -5621,7 +5897,7 @@ function renderQuote() {
    las constantes (TDZ) deben estar inicializadas cuando loadState llame a
    migrateState, o el catch de loadState devolvería un estado vacío.
    ============================================================ */
-const SCHEMA_VERSION = 8; // v8 = Asistente determinista (state.ai queda inerte, sin borrar datos)
+const SCHEMA_VERSION = 9; // v9 = Notificaciones, penalizaciones y panel personalizable (aditivo puro)
 const MIGRATIONS = {
   // Fase 1 — vida diaria: concentración, energía y revisiones.
   2: (s) => {
@@ -5699,11 +5975,40 @@ const MIGRATIONS = {
   // mantiene la auditoría. Migración aditiva pura: no borra nada.
   8: (s) => {
     if (s.ai && typeof s.ai === "object") {
-      // Los flags quedan inertos (se conservan por trazabilidad del backup);
+      // Los flags quedan inertes (se conservan por trazabilidad del backup);
       // el asistente local ignora state.ai por completo.
     }
     if (!Array.isArray(s.ai_conversations)) s.ai_conversations = [];
     if (!Array.isArray(s.agent_actions)) s.agent_actions = [];
+  },
+  // v9 (F8) — Notificaciones, penalizaciones y panel personalizable.
+  // Aditivo puro: crea claves si no existen; nunca toca datos previos.
+  9: (s) => {
+    const gs = s.gameSettings || (s.gameSettings = {});
+    // Notificaciones: off por defecto (opt-in), hora del resumen 21:00, domingo semanal
+    if (!gs.notifications || typeof gs.notifications !== "object" || Array.isArray(gs.notifications)) gs.notifications = {};
+    const n = gs.notifications;
+    if (typeof n.enabled !== "boolean") n.enabled = false;
+    if (typeof n.habits !== "boolean") n.habits = false;
+    if (typeof n.review !== "boolean") n.review = false;
+    if (typeof n.weekly !== "boolean") n.weekly = false;
+    if (typeof n.streak !== "boolean") n.streak = false;
+    if (typeof n.reviewTime !== "string" || !/^\d{2}:\d{2}$/.test(n.reviewTime)) n.reviewTime = "21:00";
+    if (typeof n.weeklyDay !== "number" || !(n.weeklyDay >= 0 && n.weeklyDay <= 6)) n.weeklyDay = 0;
+    // Penalizaciones: off por defecto; nunca resta por debajo de 0 XP
+    if (!gs.penalties || typeof gs.penalties !== "object" || Array.isArray(gs.penalties)) gs.penalties = {};
+    const p = gs.penalties;
+    if (typeof p.enabled !== "boolean") p.enabled = false;
+    if (typeof p.amount !== "number" || p.amount < 0 || p.amount > 20) p.amount = 5;
+    if (typeof p.mission !== "boolean") p.mission = false;
+    if (typeof p.streak !== "boolean") p.streak = false;
+    // Panel personalizable: orden y visibilidad de widgets de la página Hoy
+    if (!Array.isArray(s.profile.widgets)) {
+      s.profile.widgets = null; // null = orden por defecto (se resuelve en runtime)
+    }
+    if (s.profile.widgets !== null && !Array.isArray(s.profile.widgets)) s.profile.widgets = null;
+    // Historial de notificaciones (máx. 50, solo en local; no se sincroniza)
+    if (!Array.isArray(s.notif_log)) s.notif_log = [];
   },
 };
 
@@ -5734,8 +6039,8 @@ function migrateState(s) {
 }
 
 const defaultState = {
-  schemaVersion: 8,     // v8: el estado nace en la versión actual (los estados guardados migran en cadena)
-  profile: { name: "", timezone: "Europe/Madrid", locale: "es", theme: "system" },
+  schemaVersion: 9,     // v9: el estado nace en la versión actual (los estados guardados migran en cadena)
+  profile: { name: "", timezone: "Europe/Madrid", locale: "es", theme: "system", widgets: null },
   goals: [],
   tasks: [],
   habits: [],
@@ -5759,6 +6064,7 @@ const defaultState = {
   ai_conversations: [],  // Fase 4: historial del coach (solo se llena con opt-in)
   agent_actions: [],     // Fase 5: auditoría de acciones confirmadas del agente
   decisions: [],         // Fase 5: decisiones del simulador (opciones y pesos)
+  notif_log: [],         // v9: historial de notificaciones disparadas (máx. 50; solo local)
   game: structuredClone(defaultGame),
   gameSettings: structuredClone(defaultGameSettings),
 };
@@ -5777,7 +6083,6 @@ function loadState() {
     // garantizar sub-objetos
     merged.game = Object.assign(structuredClone(defaultGame), parsed.game || {});
     merged.gameSettings = Object.assign(structuredClone(defaultGameSettings), parsed.gameSettings || {});
-    if (parsed.gameSettings?.characterAppearance) merged.game.character = Object.assign({}, merged.game.character || {}, parsed.gameSettings.characterAppearance);
     // aplicar migraciones pendientes (Fase 0) y sellar la versión
     return migrateState(merged);
   } catch { return structuredClone(defaultState); }
@@ -7420,6 +7725,10 @@ function processGameEvent(type, payload = {}) {
   saveState();
   // Guerrero Dorado: registrar actividad reciente (no toca XP ni ledger)
   if (typeof CharacterStateManager !== "undefined") CharacterStateManager.noteActivity();
+  // v9 (F8): notificación de logro desbloqueado (si el usuario la activó)
+  if (achievements.length && typeof window.__notifyAchievement === "function") {
+    achievements.forEach(a => { try { window.__notifyAchievement(a.key[state.profile.locale] || a.key.es || a.id, a.xp); } catch (_) {} });
+  }
   return { type, xp: totalXp, baseXp, streakBonus, streakMilestone, levelUps, achievements, formUnlock, newLevel: finalLevel };
 }
 
@@ -7770,41 +8079,13 @@ function renderAvatarImage(form, size, animState, src) {
    El SVG es placeholder; en producción se sustituirá por PNG/WebP/Lottie
    sin tocar la lógica (basta cambiar renderCharacterSVG).
 */
-function renderCustomCharacterSVG(form, size, animState, evo) {
-  const c = Object.assign({presentation:"neutral",hair:"#171b35",armor:"#171b2d",accent:"#54c8ff",aura:"#7655ff",hairstyle:"fringe",weapon:"sword"}, state.game.character || {});
-  const hair = c.hair, armor = c.armor, accent = c.accent, aura = c.aura;
-  const isF = c.presentation === "feminine", hood = c.hairstyle === "hood";
-  const hairPath = hood ? '' : c.hairstyle === 'long' ? `<path d="M37 27 Q50 12 63 27 L66 52 Q63 62 60 65 L58 42 Q50 35 42 42 L40 65 Q35 57 34 48Z" fill="${hair}"/>` : c.hairstyle === 'spiky' ? `<path d="M36 35 L34 23 L43 29 L47 18 L52 28 L61 21 L62 36 Q50 30 36 35Z" fill="${hair}"/>` : `<path d="M36 36 Q35 20 50 20 Q65 20 64 36 L58 33 L53 29 L49 34 L44 29 L39 37Z" fill="${hair}"/>`;
-  const weapon = c.weapon === 'none' ? '' : c.weapon === 'staff' ? `<path d="M76 25 L70 88" stroke="#b9c7e9" stroke-width="2.3"/><circle cx="77" cy="22" r="5" fill="${accent}" stroke="#d9e7ff" stroke-width="1"/>` : c.weapon === 'scythe' ? `<path d="M73 40 L67 91 M73 40 Q88 25 86 13 Q78 24 68 23" stroke="#c6d0ed" stroke-width="2.5" fill="none"/><path d="M86 13 Q82 29 68 23" stroke="${accent}" stroke-width="2" fill="none"/>` : `<path d="M75 29 L73 88 M75 29 L69 36 M75 29 L81 36" stroke="#d8e2f5" stroke-width="2.5" fill="none"/><path d="M75 28 L75 15" stroke="${accent}" stroke-width="3"/>`;
-  return `<div class="char-wrap char-state-${animState}"><svg viewBox="0 0 100 100" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Personaje personalizado LifeOS">
-    <defs><radialGradient id="ccAura"><stop stop-color="${aura}" stop-opacity=".42"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient><linearGradient id="ccArmor" x2="1" y2="1"><stop stop-color="${armor}"/><stop offset="1" stop-color="#080b16"/></linearGradient></defs>
-    <ellipse cx="50" cy="52" rx="44" ry="46" fill="url(#ccAura)" class="char-aura"/><circle cx="50" cy="52" r="43" fill="none" stroke="${aura}" stroke-opacity=".55" stroke-dasharray="2 5"/>
-    <ellipse cx="50" cy="94" rx="18" ry="3" fill="#000" opacity=".45"/>${weapon}
-    <path d="M42 54 Q27 61 24 91 L40 86 L50 94 L60 86 L76 91 Q73 62 58 54Z" fill="url(#ccArmor)" stroke="${accent}" stroke-width="1.2"/>
-    <path d="M43 57 L50 67 L57 57 L61 86 L50 92 L39 86Z" fill="${accent}" opacity=".16"/><path d="M50 67 L50 89" stroke="${accent}" stroke-width="1.3" opacity=".8"/>
-    <path d="M39 54 L29 62 L24 82 L34 78 L43 63 M61 54 L71 62 L76 82 L66 78 L57 63" fill="${armor}" stroke="${accent}" stroke-width="1"/>
-    <rect x="44" y="46" width="12" height="12" rx="4" fill="#a97868"/><ellipse cx="50" cy="37" rx="13" ry="16" fill="#c99a88" stroke="${accent}" stroke-width=".8"/>
-    ${hood ? `<path d="M35 42 Q31 15 50 13 Q69 15 65 42 L60 35 Q50 28 40 36Z" fill="${armor}" stroke="${accent}" stroke-width="1.2"/>` : hairPath}
-    <path d="M42 38 Q45 40 47 38 M53 38 Q56 40 58 38" stroke="#172039" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="45" cy="39" r="1" fill="${accent}"/><circle cx="55" cy="39" r="1" fill="${accent}"/>
-    <path d="M50 23 L50 31 M46 27 L54 27" stroke="${accent}" stroke-width="1.2"/><path d="M42 54 Q50 61 58 54" stroke="${accent}" stroke-width="1.2" fill="none"/>
-    ${isF ? `<path d="M37 52 Q50 61 63 52 L60 58 Q50 65 40 58Z" fill="${armor}" stroke="${accent}" stroke-width=".8"/>` : ''}
-    <circle cx="50" cy="52" r="37" fill="none" stroke="${accent}" stroke-opacity=".28"/>
-  </svg></div>`;
-}
-
 function renderCharacterSVG(form, size, animState, evo) {
   size = size || 56;
   animState = animState || "idle";
   const aura = form.aura;
   const accentColor = form.color;
 
-  // ---- Resolver asset: avatar subido > personaje personalizado > asset legado ----
-  if (typeof state !== "undefined" && state?.game?.avatarImg) {
-    return renderAvatarImage(form, size, animState, state.game.avatarImg);
-  }
-  if (typeof state !== "undefined" && state?.game?.character?.enabled !== false) {
-    return renderCustomCharacterSVG(form, size, animState, evo);
-  }
+  // ---- Resolver asset: avatar subido > guerrero dorado > SVG procedural ----
   const assetRender = resolveCharacterRender(form, size, animState, evo);
   if (assetRender) return assetRender;
 
@@ -8781,6 +9062,7 @@ const TimelineService = (function () {
     STREAK_7: "🔥", STREAK_30: "🔥", STREAK_100: "🔥",
     STARTNOW_STREAK_7: "⚡", STARTNOW_STREAK_30: "⚡", STARTNOW_STREAK_100: "⚡",
     ACHIEVEMENT_BONUS: "🏅", PERFECT_DAY: "⭐", SKILL_UNLOCKED: "✨",
+    PENALTY: "⚠️", MISSION_DONE: "✅", MISSION_REWARD: "🎖️", CHALLENGE_WEEKLY: "🏆", CHALLENGE_MONTHLY: "🏆", CHALLENGE_BOSS: "👑",
   };
   function pad(n) { return String(n).padStart(2, "0"); }
   function localDate(ts) { const d = new Date(ts); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -9763,6 +10045,8 @@ function renderDailyMissions() {
       confirmDelete(t("dm.confirmAbandon"), () => {
         const rep = DailyMissions.abandon(m.slot);
         toast(rep ? t("dm.abandonToast") : t("dm.abandonNoRep"));
+        // v9: penalización configurable (off por defecto; solo si está activada en Ajustes)
+        if (typeof PenaltyService !== "undefined") PenaltyService.onMissionAbandoned(m.title[L] || m.title.es || "");
         renderDailyMissions();
       }, { icon: "🏳️", okLabel: t("dm.abandon") });
     };
@@ -10048,6 +10332,7 @@ document.getElementById("pd-add-task").addEventListener("click", () => {
 });
 
 function renderToday() {
+  if (typeof PanelService !== "undefined") PanelService.apply(); // v9: orden y visibilidad del panel
   renderPremiumDashboard();
   renderProgressBars();
   renderQuote();
@@ -11585,6 +11870,7 @@ function renderProgress() {
   // F4: si la pestaña activa es Patrones o Revisiones, se renderiza esa vista
   if (progressActiveView === "patterns") { renderAnalysis(); return; }
   if (progressActiveView === "reviews") { renderReviews(); return; }
+  if (progressActiveView === "stats") { if (typeof StatsCenter !== "undefined") StatsCenter.render(); return; }
   const lp = levelProgress(state.game.xp);
   const rank = rankFromLevel(lp.level);
   const form = currentForm(lp.level);
@@ -11596,7 +11882,7 @@ function renderProgress() {
   const ROMAN = ["", "I", "II", "III", "IV", "V"];
   document.getElementById("char-big").innerHTML = CharacterRenderer.render(210);
   document.getElementById("char-form-badge").textContent = `${t("char.stageBadge")} ${evoCtx.stage.id}/5`;
-  document.getElementById("char-form-name").textContent = state.game.character?.name || state.profile.name || t(evoCtx.stage.nameKey);
+  document.getElementById("char-form-name").textContent = state.profile.name || t(evoCtx.stage.nameKey);
   document.getElementById("char-form-line").textContent = `${t(form.key)} · ${ROMAN[evoCtx.stage.id]}`;
   document.getElementById("char-form-desc").textContent = t(evoCtx.stage.descKey);
   paintTitleChip();
@@ -11711,10 +11997,6 @@ function renderSettings() {
   const cats = state.gameSettings.quoteCats || {};
   document.querySelectorAll("#set-quote-cats button").forEach(b =>
     b.classList.toggle("active", cats[b.dataset.v] !== false));
-  // Recordatorios locales (opt-in; nunca se solicita permiso al abrir la app)
-  const reminderTime = document.getElementById("set-reminder-time");
-  if (reminderTime) reminderTime.value = state.gameSettings.notificationTime || "20:30";
-  if (typeof refreshReminderUI === "function") refreshReminderUI();
   // v7: tiempo disponible para misiones diarias
   const availEl = document.getElementById("set-avail-min");
   if (availEl) {
@@ -11962,6 +12244,7 @@ window.openHabitForm = function(editId) {
   document.querySelectorAll("#h-days button").forEach(b => b.classList.toggle("active", hDays.includes(parseInt(b.dataset.v))));
   document.querySelectorAll("#h-color button").forEach(b => b.classList.toggle("active", b.dataset.v === hColor));
   document.getElementById("h-days-wrap").style.display = hFreq === "custom" ? "block" : "none";
+  document.getElementById("h-reminder").value = h && h.reminder ? h.reminder : "";
   document.getElementById("h-save").textContent = h ? t("common.save") : t("habits.add");
   openOverlay("overlay-habit");
   setTimeout(() => document.getElementById("h-name").focus(), 100);
@@ -11986,6 +12269,10 @@ document.getElementById("h-save").onclick = () => {
   const name = document.getElementById("h-name").value.trim();
   if (!name) { toast(t("toast.nameRequired")); return; }
   if (hFreq === "custom" && hDays.length === 0) { toast(t("habitform.days")); return; }
+  // v9: recordatorio del hábito (hora opcional; se programa con NotifyService)
+  const reminder = (document.getElementById("h-reminder").value || "").trim();
+  const reminderOk = reminder === "" || /^\d{2}:\d{2}$/.test(reminder);
+  if (!reminderOk) { toast(t("toast.nameRequired")); return; }
   if (editingId) {
     const h = state.habits.find(x => x.id === editingId);
     if (h) {
@@ -11993,6 +12280,7 @@ document.getElementById("h-save").onclick = () => {
       h.freq = hFreq; h.days = hDays; h.target = parseInt(document.getElementById("h-target").value) || 1;
       h.min = parseInt(document.getElementById("h-min").value) || 1;
       h.unit = document.getElementById("h-unit").value.trim(); h.color = hColor;
+      h.reminder = reminder || "";
     }
     toast(t("toast.saved"));
   } else {
@@ -12000,11 +12288,15 @@ document.getElementById("h-save").onclick = () => {
       id: uid(), name, emoji: document.getElementById("h-emoji").value || "✅",
       freq: hFreq, days: hDays, target: parseInt(document.getElementById("h-target").value) || 1,
       min: parseInt(document.getElementById("h-min").value) || 1,
-      unit: document.getElementById("h-unit").value.trim(), color: hColor
+      unit: document.getElementById("h-unit").value.trim(), color: hColor, reminder: reminder || ""
     });
     toast(t("toast.added"));
   }
   editingId = null;
+  // v9: reprogramar recordatorios si cambió la hora del hábito
+  if (typeof NotifyService !== "undefined" && Notification.permission === "granted") {
+    NotifyService.reschedule("habit-form");
+  }
   saveState(); closeOverlay("overlay-habit"); renderHabits();
 };
 
@@ -12196,101 +12488,6 @@ document.querySelectorAll("#set-theme button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#set-theme button").forEach(x => x.classList.remove("active"));
   b.classList.add("active"); state.profile.theme = b.dataset.v; applyTheme();
 });
-// Recordatorios inteligentes locales. En web/PWA el temporizador solo puede
-// ejecutarse mientras LifeOS está abierto; para avisos con la app cerrada se
-// necesitaría Web Push y un servidor, que no se simulan aquí.
-const LifeOSReminders = (function() {
-  let timer = null;
-  const $ = id => document.getElementById(id);
-  function enabled() { return !!state.gameSettings.notificationsEnabled; }
-  function permission() { return ("Notification" in window) ? Notification.permission : "unsupported"; }
-  function refreshReminderUI() {
-    const chip = $("notification-status-chip"), help = $("notification-help"), btn = $("btn-enable-reminders");
-    if (!chip || !help || !btn) return;
-    const active = enabled() && permission() === "granted";
-    chip.textContent = active ? "ON" : "OFF";
-    chip.dataset.state = active ? "on" : "off";
-    help.dataset.state = active ? "on" : (permission() === "denied" ? "error" : "off");
-    help.textContent = active
-      ? `Activo · recordatorio diario a las ${state.gameSettings.notificationTime || "20:30"}. Mantén LifeOS abierto para recibirlo.`
-      : permission() === "unsupported" ? "Este navegador no admite notificaciones web."
-      : permission() === "denied" ? "Permiso bloqueado. Puedes habilitarlo desde los ajustes del navegador."
-      : "Desactivados. Pulsa Activar para conceder permiso y elegir una hora.";
-    btn.textContent = active ? "Desactivar recordatorios" : "Activar recordatorios";
-  }
-  function reminderContent() {
-    const L = state.profile.locale === "en" ? "en" : "es";
-    const today = todayStr();
-    const pendingTask = state.tasks.find(x => x.date === today && x.status !== "done");
-    const pendingHabit = state.habits.find(h => isHabitDueToday(h,today) && habitValue(h,today) < h.min);
-    const pendingMission = state.gameSettings.gameEnabled ? (DailyMissions.active() || []).find(m => m.st === "pending") : null;
-    if (pendingTask) return { title: L === "es" ? "Una tarea te espera" : "A task is waiting", body: pendingTask.title };
-    if (pendingHabit) return { title: L === "es" ? "Mantén tu constancia" : "Keep your streak alive", body: `${pendingHabit.emoji || "🌱"} ${pendingHabit.name}` };
-    if (pendingMission) return { title: L === "es" ? "Misión pendiente" : "Mission pending", body: pendingMission.title };
-    return { title: L === "es" ? "Cierra el día con intención" : "Close the day with intention", body: L === "es" ? "Haz tu revisión diaria en LifeOS." : "Complete your daily review in LifeOS." };
-  }
-  async function send(test=false) {
-    if (permission() !== "granted") throw new Error("Permiso de notificaciones no concedido.");
-    const msg = reminderContent();
-    const title = test ? "LifeOS · Notificación de prueba" : `LifeOS · ${msg.title}`;
-    const body = test ? (state.profile.locale === "en" ? "Notifications are working on this device." : "Las notificaciones funcionan en este dispositivo.") : msg.body;
-    const options = { body, tag: test ? "lifeos-test" : "lifeos-daily", renotify:false, silent:false };
-    if ("serviceWorker" in navigator) {
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        if (reg && reg.showNotification) { await reg.showNotification(title, options); return; }
-      } catch (e) { console.warn("[LifeOS] SW notification fallback:",e); }
-    }
-    if ("Notification" in window) new Notification(title, options);
-  }
-  async function activate() {
-    if (!("Notification" in window)) throw new Error("Este navegador no admite notificaciones.");
-    const result = await Notification.requestPermission();
-    if (result !== "granted") throw new Error(result === "denied" ? "Permiso denegado en el navegador." : "No se concedió permiso.");
-    state.gameSettings.notificationsEnabled = true;
-    state.gameSettings.notificationTime = $("set-reminder-time")?.value || state.gameSettings.notificationTime || "20:30";
-    saveState(); refreshReminderUI(); start();
-    toast(state.profile.locale === "en" ? "Reminders enabled" : "Recordatorios activados");
-  }
-  function disable() {
-    state.gameSettings.notificationsEnabled = false;
-    saveState(); stop(); refreshReminderUI();
-    toast(state.profile.locale === "en" ? "Reminders disabled" : "Recordatorios desactivados");
-  }
-  function check() {
-    if (!enabled() || permission() !== "granted") return;
-    const now = new Date(), time = state.gameSettings.notificationTime || "20:30", today = todayStr();
-    const [targetHour,targetMinute] = time.split(":").map(Number);
-    const deltaMinutes = now.getHours()*60 + now.getMinutes() - (targetHour*60 + targetMinute);
-    // Tolerancia de 90 min: evita perder el aviso por throttling de pestañas en segundo plano.
-    if (deltaMinutes >= 0 && deltaMinutes <= 90 && state.gameSettings.notificationLastDate !== today) {
-      // Guardar primero evita duplicados si el navegador restaura la pestaña.
-      state.gameSettings.notificationLastDate = today; saveState();
-      send(false).catch(err => console.warn("[LifeOS] No se pudo enviar el recordatorio:",err));
-    }
-  }
-  function start() { stop(); if (enabled()) { check(); timer = setInterval(check, 30000); } }
-  function stop() { if (timer) clearInterval(timer); timer = null; }
-  function init() {
-    const time = $("set-reminder-time");
-    if (time) time.addEventListener("change", () => { state.gameSettings.notificationTime = time.value || "20:30"; saveState(); refreshReminderUI(); });
-    const btn = $("btn-enable-reminders");
-    if (btn) btn.addEventListener("click", async () => {
-      try { if (enabled() && permission() === "granted") disable(); else await activate(); }
-      catch (err) { const help = $("notification-help"); if (help) { help.textContent = err.message; help.dataset.state = "error"; } }
-    });
-    const test = $("btn-test-reminder");
-    if (test) test.addEventListener("click", async () => {
-      try { if (permission() !== "granted") await activate(); await send(true); }
-      catch (err) { const help = $("notification-help"); if (help) { help.textContent = err.message; help.dataset.state = "error"; } }
-    });
-    refreshReminderUI(); start();
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
-  }
-  return { init, start, stop, refreshReminderUI };
-})();
-function refreshReminderUI() { LifeOSReminders.refreshReminderUI(); }
-
 // Toggles de gamificación
 function bindToggle(id, key, onChange) {
   document.getElementById(id).onchange = (e) => {
@@ -12537,6 +12734,978 @@ function escapeHtml(s) {
 }
 
 /* ============================================================
+   MÓDULO 20 · NOTIFY SERVICE (v9 · F8)
+   Notificaciones reales del sistema: permiso, programación
+   (setTimeout + Service Worker push local) e historial en el
+   panel. Todo se calcula en el dispositivo; nada sale de él.
+   ============================================================ */
+const NotifyService = (function () {
+  const MAX_LOG = 50;
+  let panelOpen = false;
+
+  function settings() {
+    const gs = state.gameSettings || {};
+    return gs.notifications || { enabled:false, habits:false, review:false, weekly:false, streak:false, reviewTime:"21:00", weeklyDay:0 };
+  }
+
+  function canUse() {
+    return settings().enabled === true &&
+      typeof Notification !== "undefined" && Notification.permission === "granted";
+  }
+
+  function logEntry(kind, title, body) {
+    if (!Array.isArray(state.notif_log)) state.notif_log = [];
+    state.notif_log.unshift({ id: uid(), kind, title, body, ts: Date.now(), read: false });
+    if (state.notif_log.length > MAX_LOG) state.notif_log.length = MAX_LOG;
+    try { saveState(); } catch (_) {}
+    renderBadge();
+  }
+
+  function show(kind, title, body, opts = {}) {
+    logEntry(kind, title, body);
+    if (!canUse()) return false;
+    try {
+      const n = new Notification(title, { body, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png", tag: "lifeos-" + kind, ...opts });
+      n.onclick = () => { window.focus(); n.close(); if (opts.onOpen) opts.onOpen(); };
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function timeStr(hhmm) {
+    const [h, m] = String(hhmm || "21:00").split(":").map(x => parseInt(x, 10) || 0);
+    return { h: Math.min(23, Math.max(0, h)), m: Math.min(59, Math.max(0, m)) };
+  }
+
+  function atToday(hhmm, dayOffset = 0) {
+    const { h, m } = timeStr(hhmm);
+    const d = new Date();
+    d.setDate(d.getDate() + dayOffset);
+    d.setHours(h, m, 0, 0);
+    return d.getTime();
+  }
+
+  let timers = [];
+  function clearTimers() { timers.forEach(t => clearTimeout(t)); timers = []; }
+  function schedule(fn, at, delayGuard = 0) {
+    const delay = at - Date.now();
+    if (delay < 0 || delay > 86400000 * 8) return; // solo próximas 48 h
+    timers.push(setTimeout(() => { try { fn(); } catch (e) { console.warn("[notify]", e); } }, delay + delayGuard));
+  }
+
+  /* Contenido de cada tipo — calculado con datos reales del state */
+  function pendingHabits() {
+    const today = todayStr();
+    return state.habits.filter(h => isHabitDueToday(h, today) && habitValue(h, today) < h.min);
+  }
+
+  function fireHabitReminder() {
+    const pend = pendingHabits();
+    if (pend.length === 0) return;
+    const list = pend.slice(0, 3).map(h => h.emoji + " " + h.name).join(", ");
+    show("habit", t("notif.habit.title"), t("notif.habit.body").replace("{list}", list), { onOpen: () => navTo("habits") });
+  }
+
+  function fireDailyReview() {
+    // Resumen diario con datos reales del día: tareas pendientes y hábitos vivos
+    const today = todayStr();
+    const todays = state.tasks.filter(x => x.date === today);
+    const pending = todays.filter(x => x.status !== "done").length;
+    const pendHabits = pendingHabits().length;
+    let body = t("notif.review.body");
+    if (pending > 0) {
+      body = state.profile.locale === "en"
+        ? `You have ${pending} task${pending === 1 ? "" : "s"} pending today and ${pendHabits} habit${pendHabits === 1 ? "" : "s"} to log. Close the day with the review: 2 minutes, +15 XP.`
+        : `Te quedan ${pending} tarea${pending === 1 ? "" : "s"} pendiente${pending === 1 ? "" : "s"} y ${pendHabits} hábito${pendHabits === 1 ? "" : "s"} por registrar. Cierra el día con la revisión: 2 minutos y +15 XP.`;
+    }
+    show("review", t("notif.review.title"), body, { onOpen: () => navTo("progress") });
+  }
+
+  function fireWeeklySummary() {
+    // Datos reales de la semana (lunes→domingo en curso)
+    const today = todayStr();
+    const monday = new Date(today + "T12:00:00");
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const from = monday.toISOString().slice(0, 10);
+    const to = today;
+    const tasksDone = state.tasks.filter(x => x.date >= from && x.date <= to && x.status === "done").length;
+    const habitDone = state.checkins.filter(c => c.date >= from && c.date <= to).length;
+    show("weekly", t("notif.weekly.title"), t("notif.weekly.body").replace("{t}", tasksDone).replace("{h}", habitDone), { onOpen: () => navTo("progress") });
+  }
+
+  function fireStreakAlerts() {
+    const today = todayStr();
+    state.habits.forEach(h => {
+      const st = calcStreak(h);
+      // Aviso solo si la racha es valiosa (>=7) y hoy toca y aún no está registrado
+      if (st.current >= 7 && isHabitDueToday(h, today) && habitValue(h, today) < h.min) {
+        show("streak:" + h.id, t("notif.streak.title"), t("notif.streak.body").replace("{name}", h.name).replace("{n}", st.current), { onOpen: () => navTo("habits") });
+      }
+    });
+  }
+
+  function test() {
+    const L = state.profile.locale;
+    return show("test", L === "en" ? "🔔 LifeOS notifications work" : "🔔 Las notificaciones de LifeOS funcionan",
+      L === "en" ? "This is how your reminders will look." : "Así se verán tus recordatorios.");
+  }
+
+  function renderBadge() {
+    const badge = document.getElementById("notif-badge");
+    if (!badge) return;
+    const unread = (state.notif_log || []).filter(n => !n.read).length;
+    badge.hidden = unread === 0;
+    badge.textContent = unread > 9 ? "9+" : String(unread);
+  }
+
+  function whenText(ts) {
+    const diffMin = Math.round((Date.now() - ts) / 60000);
+    if (diffMin < 1) return t("notif.justNow");
+    if (diffMin < 60) return t("notif.minAgo").replace("{n}", diffMin);
+    if (diffMin < 60 * 24) return t("notif.hourAgo").replace("{n}", Math.round(diffMin / 60));
+    return t("notif.yesterday");
+  }
+
+  const KIND_ICON = { habit: "🎯", review: "🌙", weekly: "📅", streak: "🔥", achv: "🏅", test: "🔔" };
+  function kindIcon(k) {
+    if (k && k.startsWith("streak:")) return "🔥";
+    return KIND_ICON[k] || "🔔";
+  }
+
+  function renderList() {
+    const host = document.getElementById("notif-list");
+    if (!host) return;
+    const log = state.notif_log || [];
+    if (log.length === 0) {
+      host.innerHTML = `<div class="notif-empty"><span class="emoji">${t("notif.emptyEmoji")}</span>${t("notif.empty")}</div>`;
+      return;
+    }
+    host.innerHTML = "";
+    log.forEach(n => {
+      const item = document.createElement("div");
+      item.className = "notif-item" + (n.read ? "" : " unread");
+      item.innerHTML = `
+        <div class="n-ic" aria-hidden="true">${kindIcon(n.kind)}</div>
+        <div class="n-body">
+          <div class="n-title">${escapeHtml(n.title || "")}</div>
+          <div class="n-text">${escapeHtml(n.body || "")}</div>
+          <div class="n-when">${whenText(n.ts)}</div>
+        </div>
+        <div class="n-x"><button title="${t("common.delete")}">×</button></div>`;
+      item.querySelector("button").onclick = (e) => {
+        e.stopPropagation();
+        state.notif_log = state.notif_log.filter(x => x.id !== n.id);
+        saveState(); renderList(); renderBadge();
+      };
+      item.onclick = () => { n.read = true; saveState(); renderList(); renderBadge(); };
+      host.appendChild(item);
+    });
+  }
+
+  function renderPermBar() {
+    const bar = document.getElementById("notif-perm");
+    if (!bar) return;
+    const granted = typeof Notification !== "undefined" && Notification.permission === "granted";
+    bar.style.display = granted || settings().enabled === false ? "none" : "flex";
+  }
+
+  function permStatusKey() {
+    if (typeof Notification === "undefined") return "notif.perms.default";
+    if (Notification.permission === "granted") return "notif.perms.granted";
+    if (Notification.permission === "denied") return "notif.perms.denied";
+    return "notif.perms.default";
+  }
+
+  function renderPermStatus() {
+    const el = document.getElementById("notif-perm-status");
+    if (!el) return;
+    const granted = typeof Notification !== "undefined" && Notification.permission === "granted";
+    const denied = typeof Notification !== "undefined" && Notification.permission === "denied";
+    el.className = "notif-perm-status" + (granted ? " ok" : denied ? " blocked" : "");
+    el.innerHTML = `<span>${granted ? "✅" : denied ? "⚠️" : "ℹ️"}</span><span>${t(permStatusKey())}</span>`;
+  }
+
+  function openPanel() {
+    panelOpen = true;
+    if (Array.isArray(state.notif_log)) state.notif_log.forEach(n => { n.read = true; });
+    saveState();
+    renderList(); renderBadge(); renderPermBar();
+    openOverlay("overlay-notifications");
+  }
+
+  function closePanel() { panelOpen = false; }
+
+  /* Reprogramación: se llama al arrancar, al cambiar ajustes y tras despertar */
+  function reschedule(reason = "boot") {
+    clearTimers();
+    const cfg = settings();
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return 0;
+    let count = 0;
+    if (cfg.habits) { schedule(fireHabitReminder, atToday("20:30"), 500); count++; }
+    if (cfg.review) { schedule(fireDailyReview, atToday(cfg.reviewTime), 500); count++; }
+    if (cfg.streak) { schedule(fireStreakAlerts, atToday(cfg.reviewTime, -1), 1500); count++; }
+    // Semanal: próximo día elegido (incluido hoy si aún no pasó la hora)
+    if (cfg.weekly) {
+      const now = new Date();
+      for (let off = 0; off < 8; off++) {
+        const d = new Date();
+        d.setDate(d.getDate() + off);
+        if (d.getDay() === cfg.weeklyDay) {
+          const at = atToday(cfg.reviewTime, off);
+          if (at > Date.now()) { schedule(fireWeeklySummary, at, 500); count++; break; }
+        }
+      }
+    }
+    // Recordatorios individuales de hábitos (si el usuario puso hora en el hábito)
+    state.habits.forEach(h => {
+      if (h.reminder && /^\d{2}:\d{2}$/.test(h.reminder)) {
+        schedule(() => {
+          const today = todayStr();
+          if (isHabitDueToday(h, today) && habitValue(h, today) < h.min) {
+            show("habit:" + h.id, `🎯 ${h.name}`, state.profile.locale === "en"
+              ? `Time for your habit (${h.reminder}). A small check-in keeps the streak alive.`
+              : `Toca para registrar tu hábito (${h.reminder}). Un registro pequeño ya mantiene la racha.`, { onOpen: () => navTo("habits") });
+          }
+        }, atToday(h.reminder), 800);
+        count++;
+      }
+    });
+    if (count > 0) console.info("[LifeOS] Alarmas programadas (" + reason + "):", count);
+    return count;
+  }
+
+  async function requestPermission() {
+    if (typeof Notification === "undefined") { toast(t("notif.perms.default")); return false; }
+    try {
+      const res = await Notification.requestPermission();
+      renderPermStatus(); renderPermBar();
+      if (res === "granted") { reschedule("perm"); return true; }
+      toast(t("notif.perms.denied"));
+      return false;
+    } catch (_) { return false; }
+  }
+
+  /* Avisos de logros (los llama processGameEvent vía la fachada inferior) */
+  window.__notifyAchievement = function (name, xp) {
+    if (!settings().enabled) return;
+    show("achv", t("notif.achv.title"), t("notif.achv.body").replace("{name}", name).replace("{xp}", xp));
+  };
+
+  return {
+    show, test, reschedule, requestPermission,
+    openPanel, closePanel, renderBadge, renderList, renderPermBar, renderPermStatus,
+    fireDailyReview, fireHabitReminder, fireWeeklySummary, fireStreakAlerts,
+  };
+})();
+
+/* ============================================================
+   MÓDULO 21 · PENALTY SERVICE (v9 · F8)
+   Penalizaciones configurables, OFF por defecto. Reglas:
+   1) Nunca baja el nivel ni borra logros (solo resta XP recuperable; XP >= 0).
+   2) Máx. UNA penalización por causa y día (dedupe en ledger).
+   ============================================================ */
+const PenaltyService = (function () {
+  function cfg() {
+    const p = (state.gameSettings && state.gameSettings.penalties) || {};
+    return { enabled: !!p.enabled, amount: Math.min(20, Math.max(0, p.amount|0)), mission: !!p.mission, streak: !!p.streak };
+  }
+
+  function apply(reason, dedupeKey) {
+    const c = cfg();
+    if (!c.enabled || !state.gameSettings.gameEnabled) return 0;
+    const key = "PENALTY:" + dedupeKey;
+    if (state.game.ledger.some(e => e.dedupeKey === key)) return 0; // anti-doble penalización
+    const amount = c.amount;
+    if (amount <= 0) return 0;
+    state.game.ledger.push({ id: uid(), dedupeKey: key, type: "PENALTY", xp: -amount, ts: Date.now() });
+    state.game.xp = Math.max(0, state.game.xp - amount); // nunca por debajo de 0
+    saveState();
+    toast(t("toast.penaltyApplied").replace("{n}", amount).replace("{reason}", reason));
+    return amount;
+  }
+
+  function onMissionAbandoned(title) {
+    const c = cfg();
+    // Dedupe por DÍA: máx. una penalización de misión al día (equilibrio anti-frustración)
+    if (c.enabled && c.mission) apply(state.profile.locale === "en" ? "mission abandoned: " + title : "misión abandonada: " + title, "mission:" + todayStr());
+  }
+
+  function onStreakBroken(habitName, days) {
+    const c = cfg();
+    if (c.enabled && c.streak && days >= 7) {
+      apply(state.profile.locale === "en" ? `streak broken: ${habitName} (${days}d)` : `racha rota: ${habitName} (${days} d)`, "streak:" + habitName + ":" + todayStr());
+    }
+  }
+
+  return { onMissionAbandoned, onStreakBroken, apply, cfg };
+})();
+
+/* ============================================================
+   MÓDULO 22 · PANEL SERVICE (v9 · F8)
+   Personalización de la página Hoy: visibilidad y orden.
+   Se guarda en profile.widgets: null = orden por defecto.
+   ============================================================ */
+const PanelService = (function () {
+  const DEFAULTS = [
+    { id: "today-goals-summary", key: "widget.goals" },
+    { id: "today-next-action", key: "widget.nextAction" },
+    { id: "widget-challenge", key: "widget.challenge" },
+    { id: "dm-section", key: "widget.missions", gamified: true },
+    { id: "today-ext-challenges", key: "widget.extch" },
+    { id: "today-xp-section", key: "widget.xpToday", gamified: true },
+    { id: "quote-card", key: "widget.quote" },
+    { id: "widget-focus", key: "widget.focus" },
+    { id: "widget-tasks", key: "widget.tasks" },
+    { id: "widget-habits", key: "widget.habits" },
+    { id: "widget-review", key: "widget.review" },
+  ];
+
+  function order() {
+    const saved = state.profile.widgets;
+    if (!Array.isArray(saved) || saved.length === 0) return DEFAULTS.map(d => ({ ...d }));
+    const known = new Set(DEFAULTS.map(d => d.id));
+    const out = [];
+    saved.forEach(item => {
+      const def = DEFAULTS.find(d => d.id === item.id);
+      if (def && known.has(item.id)) { out.push({ ...def, hidden: !!item.hidden }); known.delete(item.id); }
+    });
+    // Los nuevos widgets que el usuario nunca ordenó van al final, visibles
+    DEFAULTS.forEach(d => { if (known.has(d.id)) out.push({ ...d }); });
+    return out;
+  }
+
+  function apply() {
+    const list = order();
+    const host = document.getElementById("page-today");
+    if (!host) return;
+    const sections = {};
+    host.querySelectorAll("[data-widget]").forEach(el => {
+      sections[el.getAttribute("data-widget")] = el;
+    });
+    // dm-section y today-xp-section: id = data-widget
+    list.forEach(item => {
+      const el = sections[item.id];
+      if (!el) return;
+      el.classList.toggle("w-hidden", !!item.hidden);
+      if (item.gamified) el.setAttribute("data-gamified", "");
+      host.appendChild(el); // reordenar en el DOM
+    });
+    // Guardar el id en el atributo para el render del editor
+    return list;
+  }
+
+  function save(list) {
+    state.profile.widgets = list.map(x => ({ id: x.id, hidden: !!x.hidden }));
+    saveState();
+    apply();
+    renderToday();
+  }
+
+  function reset() {
+    state.profile.widgets = null;
+    saveState();
+    apply();
+    renderToday();
+  }
+
+  return { DEFAULTS, order, apply, save, reset };
+})();
+
+/* ============================================================
+   MÓDULO 23 · STATS CENTER (v9 · F5)
+   Centro de estadísticas con gráficos interactivos (canvas puro,
+   sin dependencias) sobre datos reales del state. Pestaña
+   «Estadísticas» de la página Personaje.
+   ============================================================ */
+const StatsCenter = (function () {
+  let range = 7;
+  const C = {
+    blue: "#38bdf8", violet: "#8b5cf6", cyan: "#22d3ee", gold: "#fbbf24",
+    green: "#22c55e", red: "#ef4444", grid: "rgba(148,163,184,.16)", axis: "rgba(148,163,184,.35)",
+    textDim: "rgba(154,163,184,.9)",
+  };
+
+  function addDays(dateStr, n) { const d = new Date(dateStr + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+  function mondayOf(dateStr) { const d = new Date(dateStr + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+
+  /* Serie de días [from..to] (inclusive) */
+  function dayRange(from, to) {
+    const out = [];
+    let cur = from;
+    let guard = 0;
+    while (cur <= to && guard++ < 400) { out.push(cur); cur = addDays(cur, 1); }
+    return out;
+  }
+
+  function tasksDoneOn(date) { return state.tasks.filter(x => x.date === date && x.status === "done").length; }
+  function focusMinutesOn(date) { return state.focus_sessions.filter(s => s.date === date && s.mode !== "break").reduce((a, s) => a + (s.minutes || 0), 0); }
+  function habitsRateOn(date) {
+    const due = state.habits.filter(h => isHabitDueToday(h, date));
+    if (due.length === 0) return null;
+    const done = due.filter(h => habitValue(h, date) >= h.min).length;
+    return done / due.length;
+  }
+  function ledgerDate(e) {
+    const d = new Date(e.ts || Date.now());
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function xpOnDay(date) { return state.game.ledger.filter(e => ledgerDate(e) === date && (e.xp || 0) > 0).reduce((a, e) => a + (e.xp || 0), 0); }
+
+  /* ---- Datos agregados por rango ---- */
+  function currentRangeDates() {
+    const today = todayStr();
+    const from = addDays(today, -(range - 1));
+    return dayRange(from, today);
+  }
+  function prevRangeDates() {
+    const today = todayStr();
+    const to = addDays(today, -range);
+    const from = addDays(today, -(range * 2 - 1));
+    return dayRange(from, to);
+  }
+
+  function overview() {
+    const cur = currentRangeDates(), prev = prevRangeDates();
+    const sum = (fn, arr) => arr.reduce((a, d) => a + (fn(d) || 0), 0);
+    const curTasks = sum(tasksDoneOn, cur), prevTasks = sum(tasksDoneOn, prev);
+    const curFocus = sum(focusMinutesOn, cur), prevFocus = sum(focusMinutesOn, prev);
+    const curXp = sum(xpOnDay, cur), prevXp = sum(xpOnDay, prev);
+    const rates = cur.map(habitsRateOn).filter(v => v != null);
+    const curRate = rates.length ? Math.round(100 * rates.reduce((a, b) => a + b, 0) / rates.length) : null;
+    const prevRates = prev.map(habitsRateOn).filter(v => v != null);
+    const prevRate = prevRates.length ? Math.round(100 * prevRates.reduce((a, b) => a + b, 0) / prevRates.length) : null;
+    const delta = (a, b) => (b == null || a == null) ? null : (a === b ? "±0" : (a > b ? "+" : "") + Math.round(a - b) + ((a - b) % 1 !== 0 ? "" : ""));
+    return {
+      tasks: { cur: curTasks, prev: prevTasks, d: delta(curTasks, prevTasks) },
+      focus: { cur: curFocus, prev: prevFocus, d: delta(curFocus, prevFocus) },
+      xp: { cur: curXp, prev: prevXp, d: delta(curXp, prevXp) },
+      habits: { cur: curRate, prev: prevRate, d: (curRate != null && prevRate != null) ? ((curRate === prevRate) ? "±0" : (curRate > prevRate ? "+" : "") + (curRate - prevRate) + " pp") : null },
+    };
+  }
+
+  /* ---- Utilidades de dibujo ---- */
+  function prepCanvas(host, height = 190) {
+    const wrap = document.createElement("div");
+    wrap.className = "sc-chart-wrap";
+    const cv = document.createElement("canvas");
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(280, host.clientWidth || 320);
+    cv.width = w * dpr; cv.height = height * dpr;
+    cv.style.width = "100%"; cv.style.height = height + "px";
+    const ctx = cv.getContext("2d");
+    ctx.scale(dpr, dpr);
+    wrap.appendChild(cv);
+    return { wrap, cv, ctx, w, height };
+  }
+
+  function cssVar(name, fallback) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+
+  function lineChart(host, data, opts = {}) {
+    if (data.every(v => v == null)) { emptyState(host, opts.emptyKey); return null; }
+    const { wrap, cv, ctx, w } = prepCanvas(host, opts.height || 190);
+    const H = opts.height || 190;
+    const pad = { l: 34, r: 12, t: 14, b: 22 };
+    const cw = w - pad.l - pad.r, ch = H - pad.t - pad.b;
+    const vals = data.map(v => v == null ? 0 : v);
+    const rawMax = Math.max(...vals, 1);
+    const max = opts.max ? Math.max(opts.max, rawMax) : rawMax;
+    const color = opts.color || C.blue;
+    const x = i => pad.l + (data.length <= 1 ? cw / 2 : (cw * i) / (data.length - 1));
+    const y = v => pad.t + ch - (ch * (v == null ? 0 : v)) / max;
+
+    // rejilla
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    ctx.font = "600 9px sans-serif"; ctx.fillStyle = C.textDim;
+    for (let g = 0; g <= 3; g++) {
+      const gy = pad.t + (ch * g) / 3;
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+      const val = Math.round((max * (3 - g)) / 3);
+      if (val > 0 || g === 3) ctx.fillText(String(val), 4, gy + 3);
+    }
+
+    // línea + área
+    const pts = data.map((v, i) => ({ x: x(i), y: y(v), v }));
+    const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+    grad.addColorStop(0, hexA(color, .35));
+    grad.addColorStop(1, hexA(color, .02));
+    ctx.beginPath();
+    pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+    ctx.strokeStyle = color; ctx.lineWidth = 2.25; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.lineTo(pts[pts.length - 1].x, pad.t + ch);
+    ctx.lineTo(pts[0].x, pad.t + ch);
+    ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+    // puntos
+    pts.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar("--bg-elev", "#141a2a"); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    });
+
+    host.appendChild(wrap);
+    // interacción: tooltip al tocar/mover
+    const tip = document.createElement("div");
+    tip.className = "sc-tip"; wrap.appendChild(tip);
+    let active = -1;
+    function nearest(clientX) {
+      const rect = cv.getBoundingClientRect();
+      const px = clientX - rect.left;
+      let best = -1, bd = Infinity;
+      pts.forEach((p, i) => { const d = Math.abs(p.x * (rect.width / w) - px); if (d < bd) { bd = d; best = i; } });
+      return best;
+    }
+    function showAt(i) {
+      if (i === active) return; active = i;
+      if (i < 0) { tip.classList.remove("on"); return; }
+      const p = pts[i];
+      const label = (opts.labels && opts.labels[i]) || "";
+      tip.innerHTML = `${label ? label + " · " : ""}<b>${opts.tipFmt ? opts.tipFmt(p.v) : (p.v == null ? "—" : p.v)}</b>`;
+      const rect = cv.getBoundingClientRect();
+      const left = Math.min(Math.max(p.x * (rect.width / w), 70), rect.width - 70);
+      const top = p.y * (rect.height / H);
+      tip.style.left = left + "px"; tip.style.top = Math.max(28, top - 10) + "px";
+      tip.classList.add("on");
+    }
+    cv.addEventListener("pointermove", e => showAt(nearest(e.clientX)));
+    cv.addEventListener("pointerdown", e => showAt(nearest(e.clientX)));
+    cv.addEventListener("pointerleave", () => { active = -1; tip.classList.remove("on"); });
+    return { wrap, cv, pts };
+  }
+
+  function barChart(host, data, opts = {}) {
+    if (data.every(v => v == null)) { emptyState(host, opts.emptyKey); return null; }
+    const { wrap, cv, ctx, w } = prepCanvas(host, opts.height || 190);
+    const H = opts.height || 190;
+    const pad = { l: 34, r: 12, t: 14, b: 22 };
+    const cw = w - pad.l - pad.r, ch = H - pad.t - pad.b;
+    const vals = data.map(v => v == null ? 0 : v);
+    const max = Math.max(...vals, opts.max || 1, 1);
+    const color = opts.color || C.violet;
+    const n = data.length;
+    const slot = cw / n;
+    const bw = Math.min(26, slot * 0.62);
+
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    ctx.font = "600 9px sans-serif"; ctx.fillStyle = C.textDim;
+    for (let g = 0; g <= 3; g++) {
+      const gy = pad.t + (ch * g) / 3;
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+      const val = Math.round((max * (3 - g)) / 3);
+      if (val > 0 || g === 3) ctx.fillText(String(val), 4, gy + 3);
+    }
+
+    const rects = data.map((v, i) => {
+      const cx = pad.l + slot * i + slot / 2;
+      const hgt = (ch * (v == null ? 0 : v)) / max;
+      const r = { x: cx - bw / 2, y: pad.t + ch - hgt, w: bw, h: hgt, v, cx, i };
+      const g = ctx.createLinearGradient(0, r.y, 0, r.y + Math.max(hgt, 1));
+      g.addColorStop(0, hexA(color, .95)); g.addColorStop(1, hexA(color, .45));
+      ctx.fillStyle = g;
+      roundRect(ctx, r.x, r.y, bw, Math.max(hgt, 2), 5); ctx.fill();
+      return r;
+    });
+
+    host.appendChild(wrap);
+    const tip = document.createElement("div");
+    tip.className = "sc-tip"; wrap.appendChild(tip);
+    let active = -1;
+    function nearest(clientX) {
+      const rect = cv.getBoundingClientRect();
+      const px = clientX - rect.left;
+      let best = -1, bd = Infinity;
+      rects.forEach(r => { const d = Math.abs(r.cx * (rect.width / w) - px); if (d < bd) { bd = d; best = r.i; } });
+      return best;
+    }
+    function showAt(i) {
+      if (i === active) return; active = i;
+      if (i < 0) { tip.classList.remove("on"); return; }
+      const r = rects[i];
+      const label = (opts.labels && opts.labels[i]) || "";
+      tip.innerHTML = `${label ? label + " · " : ""}<b>${opts.tipFmt ? opts.tipFmt(r.v) : (r.v == null ? "—" : r.v)}</b>`;
+      const rect = cv.getBoundingClientRect();
+      const left = Math.min(Math.max(r.cx * (rect.width / w), 70), rect.width - 70);
+      tip.style.left = left + "px"; tip.style.top = Math.max(28, r.y * (rect.height / H) - 10) + "px";
+      tip.classList.add("on");
+    }
+    cv.addEventListener("pointermove", e => showAt(nearest(e.clientX)));
+    cv.addEventListener("pointerdown", e => showAt(nearest(e.clientX)));
+    cv.addEventListener("pointerleave", () => { active = -1; tip.classList.remove("on"); });
+    return { wrap, cv, rects };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function hexA(hex, a) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return `rgba(148,163,184,${a})`;
+    const n = parseInt(m[1], 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+
+  function emptyState(host, key) {
+    const div = document.createElement("div");
+    div.className = "sc-empty";
+    div.innerHTML = `<span class="emoji">${t("stats.emptyEmoji")}</span>${t(key || "stats.empty")}`;
+    host.appendChild(div);
+  }
+
+  /* ---- Labels ---- */
+  const WD = { es: ["L", "M", "X", "J", "V", "S", "D"], en: ["M", "T", "W", "T", "F", "S", "S"] };
+  function dateLabels(dates) {
+    const L = state.profile.locale === "en" ? "en" : "es";
+    return dates.map(d => {
+      const dt = new Date(d + "T12:00:00");
+      return `${dt.getDate()} ${dt.toLocaleDateString(L === "en" ? "en-US" : "es-ES", { month: "short" })}`;
+    });
+  }
+
+  /* ---- Render completo ---- */
+  function render() {
+    const host = document.getElementById("stats-center");
+    if (!host) return;
+    host.innerHTML = "";
+    const dates = currentRangeDates();
+    const L = state.profile.locale === "en" ? "en" : "es";
+
+    // 1. Overview
+    const ov = overview();
+    const box = (v, l, d, fmt) => `
+      <div class="so-box">
+        <div class="v">${fmt ? fmt(v) : (v == null ? "—" : v)}</div>
+        <div class="l">${t(l)}</div>
+        ${d != null ? `<div class="delta ${d.startsWith("+") ? "up" : d.startsWith("-") || d.endsWith("pp") && !d.startsWith("+") && d !== "±0" ? "down" : ""}">${d} <span style="opacity:.7">${t("stats.vsPrev")}</span></div>` : `<div class="delta">${t("stats.noPrev")}</div>`}
+      </div>`;
+    host.insertAdjacentHTML("beforeend", `
+      <div class="stats-overview">
+        ${box(ov.tasks.cur, "stats.tasksDone", ov.tasks.d)}
+        ${box(ov.habits.cur, "stats.habitRate", ov.habits.d, v => v == null ? "—" : v + "%")}
+        ${box(ov.focus.cur, "stats.focusMin", ov.focus.d, v => v == null ? "—" : v + " m")}
+        ${box(ov.xp.cur, "stats.xpEarned", ov.xp.d)}
+      </div>`);
+
+    // 2. Productividad diaria (línea)
+    card(host, "✅", "stats.tasksChart", "stats.tasksChartSub", el => {
+      lineChart(el, dates.map(tasksDoneOn), { color: C.blue, labels: dateLabels(dates), tipFmt: v => v == null ? "—" : v + " " + (L === "en" ? "tasks" : "tareas") });
+    });
+
+    // 3. Cumplimiento de hábitos (línea %)
+    card(host, "🔥", "stats.habitsChart", "stats.habitsChartSub", el => {
+      lineChart(el, dates.map(habitsRateOn), { color: C.gold, max: 1, labels: dateLabels(dates), tipFmt: v => v == null ? "—" : Math.round(v * 100) + "%" });
+    });
+
+    // 4. Foco por día (barras)
+    card(host, "🎯", "stats.focusChart", "stats.focusChartSub", el => {
+      barChart(el, dates.map(focusMinutesOn), { color: C.cyan, labels: dateLabels(dates), tipFmt: v => v == null ? "—" : v + " min" });
+    });
+
+    // 5. XP por día (acumulada en el periodo — barras)
+    card(host, "⚡", "stats.xpChart", "stats.xpChartSub", el => {
+      barChart(el, dates.map(xpOnDay), { color: C.violet, labels: dateLabels(dates), tipFmt: v => v == null ? "—" : "+" + v + " XP" });
+    });
+
+    // 6. Rachas activas (barras horizontales simples por hábito)
+    card(host, "🔥", "stats.streakChart", "stats.streakChartSub", el => {
+      const rows = state.habits.map(h => ({ h, st: calcStreak(h) })).filter(r => r.st.current >= 3)
+        .sort((a, b) => b.st.current - a.st.current).slice(0, 6);
+      if (rows.length === 0) { emptyState(el, "stats.empty"); return; }
+      rows.forEach(r => {
+        const pct = Math.min(100, (r.st.current / 30) * 100);
+        el.insertAdjacentHTML("beforeend", `
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <span style="font-size:1rem;flex-shrink:0">${r.h.emoji || "✅"}</span>
+            <span style="flex:1;font-size:.78rem;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.h.name)}</span>
+            <div style="flex:2;height:9px;border-radius:99px;background:var(--bg-elev-2);overflow:hidden;min-width:60px">
+              <div style="height:100%;width:${pct}%;border-radius:99px;background:linear-gradient(90deg,${C.gold},${C.red})"></div>
+            </div>
+            <span style="font:700 .8rem var(--font-display);color:var(--text)">${r.st.current}</span>
+          </div>`);
+      });
+    });
+
+    // 7. Productividad por día de la semana (media)
+    card(host, "📅", "stats.weekdayChart", "stats.weekdayChartSub", el => {
+      // media de tareas por día de la semana usando datos reales de los últimos 90 días
+      const today = todayStr();
+      const from = addDays(today, -89);
+      const days = dayRange(from, today);
+      const sums = [0, 0, 0, 0, 0, 0, 0], counts = [0, 0, 0, 0, 0, 0, 0];
+      days.forEach(d => {
+        const dow = (new Date(d + "T12:00:00").getDay() + 6) % 7;
+        sums[dow] += tasksDoneOn(d); counts[dow]++;
+      });
+      const avg = sums.map((s, i) => (counts[i] ? s / counts[i] : null));
+      const labels = WD[L];
+      barChart(el, avg, { color: C.blue, labels, max: 5, tipFmt: v => v == null ? "—" : v.toFixed(1) + " " + (L === "en" ? "tasks/day" : "tareas/día") });
+    });
+
+    // 8. Evolución de objetivos (progreso medio semanal de objetivos activos)
+    card(host, "◎", "stats.goalsChart", "stats.goalsChartSub", el => {
+      // % medio de avance de los objetivos activos, muestreado por semana
+      const active = state.goals.filter(g => g.status === "active");
+      if (active.length === 0) { emptyState(el, "stats.empty"); return; }
+      // Series: para cada semana del rango, % de tareas vinculadas completadas (snapshot)
+      const today = todayStr();
+      const weeks = [];
+      let cursor = mondayOf(addDays(today, -(range - 1)));
+      const lastMonday = mondayOf(today);
+      let guard = 0;
+      while (cursor <= lastMonday && guard++ < 30) { weeks.push(cursor); cursor = addDays(cursor, 7); }
+      if (weeks.length === 0) weeks.push(lastMonday);
+      const labels = weeks.map(w => {
+        const dt = new Date(w + "T12:00:00");
+        return dt.getDate() + " " + dt.toLocaleDateString(L === "en" ? "en-US" : "es-ES", { month: "short" });
+      });
+      const series = weeks.map(w => {
+        // Tareas creadas hasta esa semana (createdAt <= fin de semana) y las completadas a tiempo
+        const weekEnd = addDays(w, 6) + "T23:59";
+        const endTs = new Date(weekEnd).getTime();
+        const linked = state.tasks.filter(x => x.goalId && active.some(g => g.id === x.goalId) && (x.createdAt || 0) <= endTs);
+        if (linked.length === 0) return null;
+        const done = linked.filter(x => x.status === "done").length;
+        return done / linked.length;
+      });
+      if (series.every(v => v == null)) { emptyState(el, "stats.empty"); return; }
+      lineChart(el, series, { color: C.gold, max: 1, labels, tipFmt: v => v == null ? "—" : Math.round(v * 100) + "%" });
+    });
+  }
+
+  function card(host, icon, titleKey, subKey, build) {
+    const el = document.createElement("div");
+    el.className = "stat-card";
+    el.innerHTML = `<h3><span>${icon}</span> ${t(titleKey)}</h3><div class="sc-sub">${t(subKey)}</div>`;
+    host.appendChild(el);
+    build(el);
+  }
+
+  function setRange(n) {
+    range = n;
+    document.querySelectorAll("#stats-range button").forEach(b => b.classList.toggle("active", parseInt(b.dataset.v) === n));
+    render();
+  }
+
+  function init() {
+    document.querySelectorAll("#stats-range button").forEach(b =>
+      b.onclick = () => setRange(parseInt(b.dataset.v)));
+  }
+
+  return { render, setRange, init };
+})();
+
+/* ============================================================
+   MÓDULO 24 · WIRING v9 (F8)
+   Conecta los nuevos servicios con la UI existente:
+   panel de notificaciones, ajustes, pestaña estadísticas,
+   personalización del dashboard y penalizaciones.
+   ============================================================ */
+(function wireV9() {
+  /* --- 1. Panel de notificaciones --- */
+  const btnBell = document.getElementById("btn-notifications");
+  if (btnBell) btnBell.onclick = () => NotifyService.openPanel();
+  const btnTest = document.getElementById("btn-notif-test");
+  if (btnTest) btnTest.onclick = () => NotifyService.test();
+  const btnClear = document.getElementById("btn-notif-clear");
+  if (btnClear) btnClear.onclick = () => {
+    state.notif_log = []; saveState();
+    NotifyService.renderList(); NotifyService.renderBadge();
+  };
+  const btnEnable = document.getElementById("btn-notif-enable");
+  if (btnEnable) btnEnable.onclick = () => NotifyService.requestPermission().then(ok => {
+    if (ok) NotifyService.openPanel();
+  });
+
+  /* --- 2. Ajustes: notificaciones y penalizaciones --- */
+  const notifCfg = () => state.gameSettings.notifications;
+  function refreshNotifStatus() { NotifyService.renderPermStatus(); }
+
+  const elNotifOn = document.getElementById("set-notif-habits");
+  const elNotifReview = document.getElementById("set-notif-review");
+  const elNotifWeekly = document.getElementById("set-notif-weekly");
+  const elNotifStreak = document.getElementById("set-notif-streak");
+  const elReviewTime = document.getElementById("set-notif-review-time");
+  const elWeeklyDay = document.getElementById("set-notif-weekly-day");
+  const elPerm = document.getElementById("btn-notif-perm");
+  const elResched = document.getElementById("btn-notif-schedule");
+
+  function reflectNotifSettings() {
+    const n = notifCfg();
+    if (elNotifOn) elNotifOn.checked = n.habits;
+    if (elNotifReview) elNotifReview.checked = n.review;
+    if (elNotifWeekly) elNotifWeekly.checked = n.weekly;
+    if (elNotifStreak) elNotifStreak.checked = n.streak;
+    if (elReviewTime) elReviewTime.value = n.reviewTime;
+    if (elWeeklyDay) elWeeklyDay.value = String(n.weeklyDay);
+  }
+  function onNotifToggle(key) {
+    const n = notifCfg();
+    n[key] = !n[key];
+    if (n.habits || n.review || n.weekly || n.streak) n.enabled = true;
+    if (!(n.habits || n.review || n.weekly || n.streak)) n.enabled = false;
+    saveState();
+    reflectNotifSettings(); refreshNotifStatus();
+    if (Notification.permission === "granted") NotifyService.reschedule("settings");
+  }
+  if (elNotifOn) elNotifOn.onchange = () => onNotifToggle("habits");
+  if (elNotifReview) elNotifReview.onchange = () => onNotifToggle("review");
+  if (elNotifWeekly) elNotifWeekly.onchange = () => onNotifToggle("weekly");
+  if (elNotifStreak) elNotifStreak.onchange = () => onNotifToggle("streak");
+  if (elReviewTime) elReviewTime.onchange = () => {
+    notifCfg().reviewTime = elReviewTime.value || "21:00";
+    saveState();
+    if (Notification.permission === "granted") NotifyService.reschedule("time");
+  };
+  if (elWeeklyDay) elWeeklyDay.onchange = () => {
+    notifCfg().weeklyDay = parseInt(elWeeklyDay.value, 10) || 0;
+    saveState();
+    if (Notification.permission === "granted") NotifyService.reschedule("day");
+  };
+  if (elPerm) elPerm.onclick = async () => {
+    const ok = await NotifyService.requestPermission();
+    if (ok) { notifCfg().enabled = true; saveState(); refreshNotifStatus(); NotifyService.reschedule("perm"); }
+  };
+  if (elResched) elResched.onclick = () => {
+    const n = NotifyService.reschedule("manual");
+    toast(t("notif.scheduled").replace("{n}", n));
+  };
+  reflectNotifSettings();
+
+  /* Penalizaciones */
+  const elPenOn = document.getElementById("set-penalties-on");
+  const elPenAmt = document.getElementById("set-penalty-amount");
+  const elPenMis = document.getElementById("pen-mission");
+  const elPenStreak = document.getElementById("pen-streak");
+  function reflectPenalties() {
+    const p = state.gameSettings.penalties;
+    if (elPenOn) elPenOn.checked = p.enabled;
+    if (elPenAmt) { elPenAmt.value = p.amount; elPenAmt.disabled = !p.enabled; }
+    document.getElementById("pen-policies").style.opacity = p.enabled ? "1" : ".45";
+    if (elPenMis) elPenMis.checked = p.mission;
+    if (elPenStreak) elPenStreak.checked = p.streak;
+  }
+  if (elPenOn) elPenOn.onchange = () => { state.gameSettings.penalties.enabled = elPenOn.checked; saveState(); reflectPenalties(); };
+  if (elPenAmt) elPenAmt.onchange = () => {
+    const v = Math.max(0, Math.min(20, parseInt(elPenAmt.value, 10) || 0));
+    state.gameSettings.penalties.amount = v; elPenAmt.value = v; saveState();
+  };
+  if (elPenMis) elPenMis.onchange = () => { state.gameSettings.penalties.mission = elPenMis.checked; saveState(); };
+  if (elPenStreak) elPenStreak.onchange = () => { state.gameSettings.penalties.streak = elPenStreak.checked; saveState(); };
+  reflectPenalties();
+
+  /* --- 3. Pestaña Estadísticas en Personaje --- */
+  StatsCenter.init();
+  const oldSetProgressView = setProgressView;
+  // setProgressView es function declaration re-asignable en este scope
+  setProgressView = function (view, rerender) {
+    oldSetProgressView(view, rerender);
+    document.querySelectorAll("#progress-tabs button").forEach(b =>
+      b.classList.toggle("active", b.dataset.pv === view));
+    ["char", "patterns", "stats", "reviews"].forEach(v => {
+      const panel = document.getElementById("progress-view-" + v);
+      if (panel) panel.classList.toggle("hidden", v !== view);
+    });
+    if (view === "stats") StatsCenter.render();
+  };
+  // Ampliar el validador del tablist (los botones ya existen en el HTML)
+
+  /* --- 4. Personalización del dashboard --- */
+  const btnCustomize = document.getElementById("pd-customize");
+  if (btnCustomize) btnCustomize.onclick = openCustomize;
+  const btnCzSave = document.getElementById("customize-save");
+  if (btnCzSave) btnCzSave.onclick = () => {
+    const list = buildCustomizeModel();
+    PanelService.save(list);
+    closeOverlay("overlay-customize");
+    toast(t("customize.saved"));
+  };
+
+  function openCustomize() {
+    renderCustomizeList();
+    openOverlay("overlay-customize");
+  }
+
+  function buildCustomizeModel() {
+    // Lee el DOM actual del editor: [{id, hidden}]
+    const rows = [...document.querySelectorAll("#customize-list li")];
+    return rows.map(li => {
+      const id = li.dataset.wid;
+      const hidden = !li.querySelector(".cz-check input").checked;
+      const def = PanelService.DEFAULTS.find(d => d.id === id);
+      return { id, hidden, key: def ? def.key : id, gamified: def ? def.gamified : false };
+    });
+  }
+
+  function renderCustomizeList() {
+    const ul = document.getElementById("customize-list");
+    if (!ul) return;
+    const list = PanelService.order();
+    ul.innerHTML = "";
+    list.forEach((item, idx) => {
+      const li = document.createElement("li");
+      li.dataset.wid = item.id;
+      li.innerHTML = `
+        <span class="hint-num">${idx + 1}</span>
+        <label class="cz-check"><input type="checkbox" ${item.hidden ? "" : "checked"}></label>
+        <span class="cz-name">${t(item.key)}${item.gamified ? ' <small style="color:var(--text-mute)">· XP</small>' : ""}</span>
+        <button class="cz-up" title="Subir" ${idx === 0 ? "disabled" : ""}>↑</button>
+        <button class="cz-down" title="Bajar" ${idx === list.length - 1 ? "disabled" : ""}>↓</button>`;
+      li.querySelector(".cz-up").onclick = () => moveCustomize(li, -1);
+      li.querySelector(".cz-down").onclick = () => moveCustomize(li, +1);
+      ul.appendChild(li);
+    });
+  }
+
+  function moveCustomize(li, dir) {
+    const ul = document.getElementById("customize-list");
+    const rows = [...ul.querySelectorAll("li")];
+    const i = rows.indexOf(li);
+    const j = i + dir;
+    if (j < 0 || j >= rows.length) return;
+    if (dir < 0) ul.insertBefore(li, rows[j]);
+    else ul.insertBefore(rows[j], li);
+    // renumerar
+    [...ul.querySelectorAll("li")].forEach((r, k) => r.querySelector(".hint-num").textContent = k + 1);
+    // habilitar/deshabilitar flechas
+    [...ul.querySelectorAll("li")].forEach((r, k) => {
+      r.querySelector(".cz-up").disabled = k === 0;
+      r.querySelector(".cz-down").disabled = k === rows.length - 1;
+    });
+  }
+
+  /* --- 5. Penalizaciones: hooks en los motores existentes --- */
+  // Misiones abandonadas → hook directo en renderDailyMissions (noBtn handler).
+  // Rachas rotas: al abrir la app, compara la racha máxima conocida por hábito.
+  (function streakWatch() {
+    const KEY = "lifeos.streakwatch";
+    try {
+      const prev = JSON.parse(localStorage.getItem(KEY) || "{}");
+      const cur = {};
+      state.habits.forEach(h => {
+        const st = calcStreak(h);
+        cur[h.id] = st.current;
+        const before = prev[h.id];
+        // si tenía >=7 y hoy aparece 0 → racha rota hoy
+        if (typeof before === "number" && before >= 7 && st.current === 0) {
+          PenaltyService.onStreakBroken(h.name, before);
+        }
+      });
+      localStorage.setItem(KEY, JSON.stringify(cur));
+    } catch (_) {}
+  })();
+})();
+
+
+/* ============================================================
    INICIO
    ============================================================ */
 applyI18n();
@@ -12547,10 +13716,19 @@ setSyncIndicator("offline");
 renderAccountSection();
 initAuth();   // Fase 1: restaura sesión si la hay
 
+/* ---- v9 (F8): arranque de notificaciones, panel y estadísticas ---- */
+if (typeof PanelService !== "undefined") PanelService.apply();     // orden/visibilidad de widgets
+if (typeof NotifyService !== "undefined") {
+  NotifyService.renderBadge();
+  NotifyService.reschedule("boot");                                 // programa las alarmas del día
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) NotifyService.reschedule("wake");
+  });
+}
+
 // Guerrero Dorado: arranca el sistema de personaje (estados automáticos,
 // reloj de inactividad y boost de constancia) tras restaurar la sesión.
 if (typeof CharacterController !== "undefined") CharacterController.init();
-if (typeof LifeOSReminders !== "undefined") LifeOSReminders.init();
 
 /* ============================================================
    PWA: manifest y service worker externos (requieren HTTPS o localhost).
@@ -12575,31 +13753,11 @@ window.LifeOS = {
   FocusService, EnergyService, ReviewService, SkillService, TimelineService,
   PatternService, LinkService, AIService, ActionRegistry,
   Missions, Challenges, DailyMissions, ExtChallenges, MISSION_CATEGORIES, QUOTES,
-  LifeOSReminders,
+  // v9 (F8): nuevos servicios
+  NotifyService, PenaltyService, PanelService, StatsCenter,
 };
-
-
-/* ============================================================
-   LIFEOS CHARACTER FORGE — personalización persistente 2D
-   ============================================================ */
-(function setupCharacterForge(){
-  const $ = id => document.getElementById(id);
-  const ids = {name:"cc-name",presentation:"cc-presentation",hairstyle:"cc-hairstyle",weapon:"cc-weapon",hair:"cc-hair",armor:"cc-armor",accent:"cc-accent",aura:"cc-aura"};
-  const defaults = {enabled:true,name:"Shadow",presentation:"neutral",hairstyle:"fringe",weapon:"sword",hair:"#171b35",armor:"#171b2d",accent:"#54c8ff",aura:"#7655ff"};
-  function config(){ state.game.character = Object.assign({}, defaults, state.game.character || state.gameSettings.characterAppearance || {}); return state.game.character; }
-  function read(){ const c={}; Object.entries(ids).forEach(([k,id])=>{const el=$(id); if(el)c[k]=el.value;}); return c; }
-  function fill(){ const c=config(); Object.entries(ids).forEach(([k,id])=>{const el=$(id);if(el)el.value=c[k]||defaults[k];}); preview(); }
-  function preview(){ const host=$("cc-preview"); if(!host)return; const c=Object.assign({},config(),read()); const old=state.game.character; state.game.character=c; host.innerHTML=renderCustomCharacterSVG(currentForm(levelProgress(state.game.xp).level),116,"repose",CharacterRenderer.context()); state.game.character=old; }
-  function save(){ const c=Object.assign({},config(),read()); c.enabled=true; state.game.character=c; state.gameSettings.characterAppearance=c; state.game.avatarImg=null; saveState(); preview(); Character && Character.paint && Character.paint(); renderProgress(); const note=$("cc-note"); if(note)note.textContent="Apariencia guardada. Tu nivel, XP y logros siguen intactos."; if(typeof toast==="function")toast("Personaje actualizado"); }
-  function reset(){ state.game.character=Object.assign({},defaults); state.gameSettings.characterAppearance=state.game.character; state.game.avatarImg=null; fill(); saveState(); Character && Character.paint && Character.paint(); renderProgress(); }
-  Object.values(ids).forEach(id=>{const el=$(id);if(el)el.addEventListener("input",preview);});
-  $("cc-save")?.addEventListener("click",save); $("cc-reset")?.addEventListener("click",reset);
-  fill();
-})();
-
 
 </script>
 
 </body>
 </html>
-
