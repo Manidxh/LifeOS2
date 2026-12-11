@@ -2621,6 +2621,11 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 
+
+  /* ===== LIFEOS CHARACTER FORGE ===== */
+  .character-creator{margin:18px auto 4px;max-width:560px;text-align:left;padding:16px;border:1px solid rgba(112,132,190,.25);border-radius:18px;background:linear-gradient(145deg,rgba(13,19,39,.94),rgba(22,16,39,.9));box-shadow:0 16px 42px rgba(0,0,0,.2);}
+  .cc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.cc-kicker{font-size:.62rem;letter-spacing:.2em;color:#8f9bc7;font-weight:800}.cc-head h3{margin:4px 0;font-size:1.05rem;color:#f0f2ff}.cc-head p{margin:0;color:#9da7c4;font-size:.76rem;line-height:1.45;max-width:390px}.cc-rune{font-size:1.8rem;color:#9a82ff;text-shadow:0 0 18px #7655ff}.cc-preview{height:150px;display:flex;align-items:center;justify-content:center;margin:10px 0 14px;border-radius:14px;background:radial-gradient(ellipse at 50% 65%,rgba(95,83,194,.22),transparent 65%),linear-gradient(180deg,rgba(255,255,255,.025),transparent);overflow:hidden}.cc-preview .char-wrap{transform:scale(1.3)}.cc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cc-fields label,.cc-colors label{display:flex;flex-direction:column;gap:5px;font-size:.72rem;color:#aeb8d4}.cc-fields input,.cc-fields select{width:100%;min-width:0;background:#0b1020;color:#eef1ff;border:1px solid rgba(135,151,202,.28);border-radius:9px;padding:9px;font:inherit}.cc-colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.cc-colors input{width:100%;height:34px;padding:2px;border-radius:8px;border:1px solid rgba(135,151,202,.28);background:#0b1020}.cc-actions{display:flex;gap:8px;margin-top:14px}.cc-note{font-size:.68rem;color:#818eaf;margin-top:9px}@media(max-width:420px){.character-creator{padding:13px}.cc-fields{gap:8px}.cc-colors{gap:6px}.cc-colors label{font-size:.65rem}}
+  @media(prefers-reduced-motion:reduce){.character-creator *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-page="today">
@@ -2982,6 +2987,24 @@ body:not([data-page="today"]) .topbar .icon-btn#btn-coach { display: flex; }
         <button class="btn btn-sm btn-ghost" id="btn-avatar-remove" data-i18n="progress.removeAvatar" style="display:none">Quitar</button>
       </div>
       <input type="file" id="avatar-file-input" accept="image/*" style="display:none">
+      <div class="character-creator" id="character-creator">
+        <div class="cc-head"><div><div class="cc-kicker">CHARACTER FORGE</div><h3>Forja tu personaje</h3><p>Personaliza tu aspecto. Tu evolución y tus objetos se conservarán al subir de nivel.</p></div><span class="cc-rune">✦</span></div>
+        <div class="cc-preview" id="cc-preview"></div>
+        <div class="cc-fields">
+          <label>Nombre del personaje<input id="cc-name" maxlength="20" placeholder="Shadow" autocomplete="off"></label>
+          <label>Presentación<select id="cc-presentation"><option value="neutral">Neutra</option><option value="masculine">Masculina</option><option value="feminine">Femenina</option></select></label>
+          <label>Peinado<select id="cc-hairstyle"><option value="fringe">Flequillo</option><option value="long">Largo</option><option value="spiky">Erizado</option><option value="hood">Capucha</option></select></label>
+          <label>Arma<select id="cc-weapon"><option value="sword">Espada</option><option value="staff">Bastón rúnico</option><option value="scythe">Guadaña</option><option value="none">Sin arma</option></select></label>
+        </div>
+        <div class="cc-colors">
+          <label>Cabello<input id="cc-hair" type="color" value="#171b35"></label>
+          <label>Armadura<input id="cc-armor" type="color" value="#171b2d"></label>
+          <label>Detalles<input id="cc-accent" type="color" value="#54c8ff"></label>
+          <label>Aura<input id="cc-aura" type="color" value="#7655ff"></label>
+        </div>
+        <div class="cc-actions"><button class="btn btn-sm" id="cc-save">Guardar apariencia</button><button class="btn btn-sm btn-ghost" id="cc-reset">Restablecer</button></div>
+        <div class="cc-note" id="cc-note">Los cambios se aplican al guardar. Tu nivel y XP no se modifican.</div>
+      </div>
     </div>
 
     <div class="section" data-gamified>
@@ -3837,7 +3860,7 @@ function cloudToState(rows, s) {
     const p = rows.profile[0];
     s.profile.name = p.name || ""; s.profile.timezone = p.timezone || "Europe/Madrid";
     s.profile.locale = p.locale || "es"; s.profile.theme = p.theme || "system";
-    if (p.game_settings) s.gameSettings = Object.assign(s.gameSettings, p.game_settings);
+    if (p.game_settings) { s.gameSettings = Object.assign(s.gameSettings, p.game_settings); if (p.game_settings.characterAppearance) s.game.character = Object.assign({}, s.game.character || {}, p.game_settings.characterAppearance); }
   }
   if (rows.goals)    s.goals    = rows.goals.map(r => ({ id: r.id, title: r.title, desc: r.desc||"", type: r.type, status: r.status, priority: r.priority, date: r.date, createdAt: r.created_at }));
   if (rows.habits)   s.habits   = rows.habits.map(r => ({ id: r.id, name: r.name, emoji: r.emoji, freq: r.freq, days: r.days||[], target: r.target, min: r.min, unit: r.unit, color: r.color, reminder: r.reminder || null }));
@@ -4621,7 +4644,8 @@ const defaultGame = {
   perfectDays: 0,        // días con todos los hábitos completos
   selectedTitle: "none",
   seenForms: [1],        // formas ya vistas (para no re-animar)
-  avatarImg: null,       // data URL del avatar del usuario (null = usar SVG por defecto)
+  avatarImg: null,       // data URL del avatar del usuario (null = usar personaje procedural)
+  character: { enabled: true, name: "Shadow", presentation: "neutral", hair: "#171b35", armor: "#171b2d", accent: "#54c8ff", aura: "#7655ff", hairstyle: "fringe", weapon: "sword" },
 };
 const defaultGameSettings = {
   gameEnabled: true,
@@ -4646,6 +4670,7 @@ const defaultGameSettings = {
   dailyMissionLog: [],      // [{d,tid,cat,diff,st}] — últimos 90 días (no-repetición y estadísticas)
   extChallenges: {},        // { week:{key,tid,st,ts}, month:{...}, boss:{...} } — desafíos extendidos
   quoteFavorites: [],       // ids de frases guardadas como favoritas
+  characterAppearance: { enabled:true, name:"Shadow", presentation:"neutral", hairstyle:"fringe", weapon:"sword", hair:"#171b35", armor:"#171b2d", accent:"#54c8ff", aura:"#7655ff" },
   quoteLog: [],             // ids de las frases diarias mostradas (últimas 30)
 };
 
@@ -5752,6 +5777,7 @@ function loadState() {
     // garantizar sub-objetos
     merged.game = Object.assign(structuredClone(defaultGame), parsed.game || {});
     merged.gameSettings = Object.assign(structuredClone(defaultGameSettings), parsed.gameSettings || {});
+    if (parsed.gameSettings?.characterAppearance) merged.game.character = Object.assign({}, merged.game.character || {}, parsed.gameSettings.characterAppearance);
     // aplicar migraciones pendientes (Fase 0) y sellar la versión
     return migrateState(merged);
   } catch { return structuredClone(defaultState); }
@@ -7744,13 +7770,41 @@ function renderAvatarImage(form, size, animState, src) {
    El SVG es placeholder; en producción se sustituirá por PNG/WebP/Lottie
    sin tocar la lógica (basta cambiar renderCharacterSVG).
 */
+function renderCustomCharacterSVG(form, size, animState, evo) {
+  const c = Object.assign({presentation:"neutral",hair:"#171b35",armor:"#171b2d",accent:"#54c8ff",aura:"#7655ff",hairstyle:"fringe",weapon:"sword"}, state.game.character || {});
+  const hair = c.hair, armor = c.armor, accent = c.accent, aura = c.aura;
+  const isF = c.presentation === "feminine", hood = c.hairstyle === "hood";
+  const hairPath = hood ? '' : c.hairstyle === 'long' ? `<path d="M37 27 Q50 12 63 27 L66 52 Q63 62 60 65 L58 42 Q50 35 42 42 L40 65 Q35 57 34 48Z" fill="${hair}"/>` : c.hairstyle === 'spiky' ? `<path d="M36 35 L34 23 L43 29 L47 18 L52 28 L61 21 L62 36 Q50 30 36 35Z" fill="${hair}"/>` : `<path d="M36 36 Q35 20 50 20 Q65 20 64 36 L58 33 L53 29 L49 34 L44 29 L39 37Z" fill="${hair}"/>`;
+  const weapon = c.weapon === 'none' ? '' : c.weapon === 'staff' ? `<path d="M76 25 L70 88" stroke="#b9c7e9" stroke-width="2.3"/><circle cx="77" cy="22" r="5" fill="${accent}" stroke="#d9e7ff" stroke-width="1"/>` : c.weapon === 'scythe' ? `<path d="M73 40 L67 91 M73 40 Q88 25 86 13 Q78 24 68 23" stroke="#c6d0ed" stroke-width="2.5" fill="none"/><path d="M86 13 Q82 29 68 23" stroke="${accent}" stroke-width="2" fill="none"/>` : `<path d="M75 29 L73 88 M75 29 L69 36 M75 29 L81 36" stroke="#d8e2f5" stroke-width="2.5" fill="none"/><path d="M75 28 L75 15" stroke="${accent}" stroke-width="3"/>`;
+  return `<div class="char-wrap char-state-${animState}"><svg viewBox="0 0 100 100" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Personaje personalizado LifeOS">
+    <defs><radialGradient id="ccAura"><stop stop-color="${aura}" stop-opacity=".42"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient><linearGradient id="ccArmor" x2="1" y2="1"><stop stop-color="${armor}"/><stop offset="1" stop-color="#080b16"/></linearGradient></defs>
+    <ellipse cx="50" cy="52" rx="44" ry="46" fill="url(#ccAura)" class="char-aura"/><circle cx="50" cy="52" r="43" fill="none" stroke="${aura}" stroke-opacity=".55" stroke-dasharray="2 5"/>
+    <ellipse cx="50" cy="94" rx="18" ry="3" fill="#000" opacity=".45"/>${weapon}
+    <path d="M42 54 Q27 61 24 91 L40 86 L50 94 L60 86 L76 91 Q73 62 58 54Z" fill="url(#ccArmor)" stroke="${accent}" stroke-width="1.2"/>
+    <path d="M43 57 L50 67 L57 57 L61 86 L50 92 L39 86Z" fill="${accent}" opacity=".16"/><path d="M50 67 L50 89" stroke="${accent}" stroke-width="1.3" opacity=".8"/>
+    <path d="M39 54 L29 62 L24 82 L34 78 L43 63 M61 54 L71 62 L76 82 L66 78 L57 63" fill="${armor}" stroke="${accent}" stroke-width="1"/>
+    <rect x="44" y="46" width="12" height="12" rx="4" fill="#a97868"/><ellipse cx="50" cy="37" rx="13" ry="16" fill="#c99a88" stroke="${accent}" stroke-width=".8"/>
+    ${hood ? `<path d="M35 42 Q31 15 50 13 Q69 15 65 42 L60 35 Q50 28 40 36Z" fill="${armor}" stroke="${accent}" stroke-width="1.2"/>` : hairPath}
+    <path d="M42 38 Q45 40 47 38 M53 38 Q56 40 58 38" stroke="#172039" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="45" cy="39" r="1" fill="${accent}"/><circle cx="55" cy="39" r="1" fill="${accent}"/>
+    <path d="M50 23 L50 31 M46 27 L54 27" stroke="${accent}" stroke-width="1.2"/><path d="M42 54 Q50 61 58 54" stroke="${accent}" stroke-width="1.2" fill="none"/>
+    ${isF ? `<path d="M37 52 Q50 61 63 52 L60 58 Q50 65 40 58Z" fill="${armor}" stroke="${accent}" stroke-width=".8"/>` : ''}
+    <circle cx="50" cy="52" r="37" fill="none" stroke="${accent}" stroke-opacity=".28"/>
+  </svg></div>`;
+}
+
 function renderCharacterSVG(form, size, animState, evo) {
   size = size || 56;
   animState = animState || "idle";
   const aura = form.aura;
   const accentColor = form.color;
 
-  // ---- Resolver asset: avatar subido > guerrero dorado > SVG procedural ----
+  // ---- Resolver asset: avatar subido > personaje personalizado > asset legado ----
+  if (typeof state !== "undefined" && state?.game?.avatarImg) {
+    return renderAvatarImage(form, size, animState, state.game.avatarImg);
+  }
+  if (typeof state !== "undefined" && state?.game?.character?.enabled !== false) {
+    return renderCustomCharacterSVG(form, size, animState, evo);
+  }
   const assetRender = resolveCharacterRender(form, size, animState, evo);
   if (assetRender) return assetRender;
 
@@ -11542,7 +11596,7 @@ function renderProgress() {
   const ROMAN = ["", "I", "II", "III", "IV", "V"];
   document.getElementById("char-big").innerHTML = CharacterRenderer.render(210);
   document.getElementById("char-form-badge").textContent = `${t("char.stageBadge")} ${evoCtx.stage.id}/5`;
-  document.getElementById("char-form-name").textContent = state.profile.name || t(evoCtx.stage.nameKey);
+  document.getElementById("char-form-name").textContent = state.game.character?.name || state.profile.name || t(evoCtx.stage.nameKey);
   document.getElementById("char-form-line").textContent = `${t(form.key)} · ${ROMAN[evoCtx.stage.id]}`;
   document.getElementById("char-form-desc").textContent = t(evoCtx.stage.descKey);
   paintTitleChip();
@@ -12524,7 +12578,28 @@ window.LifeOS = {
   LifeOSReminders,
 };
 
+
+/* ============================================================
+   LIFEOS CHARACTER FORGE — personalización persistente 2D
+   ============================================================ */
+(function setupCharacterForge(){
+  const $ = id => document.getElementById(id);
+  const ids = {name:"cc-name",presentation:"cc-presentation",hairstyle:"cc-hairstyle",weapon:"cc-weapon",hair:"cc-hair",armor:"cc-armor",accent:"cc-accent",aura:"cc-aura"};
+  const defaults = {enabled:true,name:"Shadow",presentation:"neutral",hairstyle:"fringe",weapon:"sword",hair:"#171b35",armor:"#171b2d",accent:"#54c8ff",aura:"#7655ff"};
+  function config(){ state.game.character = Object.assign({}, defaults, state.game.character || state.gameSettings.characterAppearance || {}); return state.game.character; }
+  function read(){ const c={}; Object.entries(ids).forEach(([k,id])=>{const el=$(id); if(el)c[k]=el.value;}); return c; }
+  function fill(){ const c=config(); Object.entries(ids).forEach(([k,id])=>{const el=$(id);if(el)el.value=c[k]||defaults[k];}); preview(); }
+  function preview(){ const host=$("cc-preview"); if(!host)return; const c=Object.assign({},config(),read()); const old=state.game.character; state.game.character=c; host.innerHTML=renderCustomCharacterSVG(currentForm(levelProgress(state.game.xp).level),116,"repose",CharacterRenderer.context()); state.game.character=old; }
+  function save(){ const c=Object.assign({},config(),read()); c.enabled=true; state.game.character=c; state.gameSettings.characterAppearance=c; state.game.avatarImg=null; saveState(); preview(); Character && Character.paint && Character.paint(); renderProgress(); const note=$("cc-note"); if(note)note.textContent="Apariencia guardada. Tu nivel, XP y logros siguen intactos."; if(typeof toast==="function")toast("Personaje actualizado"); }
+  function reset(){ state.game.character=Object.assign({},defaults); state.gameSettings.characterAppearance=state.game.character; state.game.avatarImg=null; fill(); saveState(); Character && Character.paint && Character.paint(); renderProgress(); }
+  Object.values(ids).forEach(id=>{const el=$(id);if(el)el.addEventListener("input",preview);});
+  $("cc-save")?.addEventListener("click",save); $("cc-reset")?.addEventListener("click",reset);
+  fill();
+})();
+
+
 </script>
 
 </body>
 </html>
+
